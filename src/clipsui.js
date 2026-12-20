@@ -1,4 +1,4 @@
-﻿// Aba Clipes: ligar o buffer de replay, ajustar qualidade, ver e editar os clipes salvos.
+// Aba Clipes: ligar o buffer de replay, ajustar qualidade, ver e editar os clipes salvos.
 window.ClipsUI = (() => {
   const ENC = { h264_nvenc: 'NVIDIA NVENC', h264_amf: 'AMD AMF', h264_qsv: 'Intel Quick Sync', libx264: 'Processador (x264)' };
   let built = false, galleryAt = 0, cur = null;
@@ -86,7 +86,7 @@ window.ClipsUI = (() => {
       h += `<div class="cgrid">
         <div class="ccard top${c.enabled ? ' live' : ''}">
           <div class="ctop"><span class="dot${st.running ? ' on' : ''}"></span><span class="cst">${st.running ? `Gravando · ${st.bufSeconds}s no buffer` : c.enabled ? (c.onlyGame ? 'Liga sozinho quando um jogo abrir' : 'Iniciando…') : 'Desligado'}</span>
-            <label class="switch"><input type="checkbox" id="clEn"${c.enabled ? ' checked' : ''}><i></i></label></div>
+            <label class="switch"><input type="checkbox" id="clipEn"${c.enabled ? ' checked' : ''}><i></i></label></div>
           <div class="ctit">Clipe dos últimos ${c.seconds >= 60 ? c.seconds / 60 + ' min' : c.seconds + ' s'}</div>
           <div class="csub">Aperte o atalho a qualquer momento e o hub salva o que acabou de acontecer.</div>
           <div class="hk"><div class="hkb${hkErr ? ' err' : ''}${capKey ? ' cap' : ''}" id="clKey" title="Clique e aperte as teclas">${capKey ? '<em>Aperte as teclas…</em>' : kbds(key)}</div><small>clique para trocar o atalho</small></div>
@@ -125,7 +125,7 @@ window.ClipsUI = (() => {
     if (st.error) h += `<div class="err">${esc(st.error)}</div>`;
     box.innerHTML = h;
     const set = (id, fn) => { const e = $('#' + id); if (e) e.onchange = ev => hub.clipsSet(fn(ev.target)); };
-    set('clEn', e => ({ enabled: e.checked })); set('clOnly', e => ({ onlyGame: e.checked }));
+    set('clipEn', e => ({ enabled: e.checked })); set('clOnly', e => ({ onlyGame: e.checked }));
     if ($('#clKey')) $('#clKey').onclick = startCap; set('clSec', e => ({ seconds: +e.value })); set('clRes', e => ({ res: e.value }));
     set('clFps', e => ({ fps: +e.value })); set('clBr', e => ({ bitrate: +e.value })); set('clMon', e => ({ monitor: +e.value })); set('clEnc', e => ({ encoder: e.value }));
     set('clMax', e => ({ maxGB: +e.value })); set('clMic', e => ({ mic: e.checked })); set('clPre', e => ({ cpuPreset: e.value })); set('clThr', e => ({ cpuThreads: +e.value }));
