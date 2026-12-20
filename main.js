@@ -462,8 +462,12 @@ ipcMain.handle('backup-import', async (_, fromAuto) => {
 ipcMain.handle('open-backup-folder', () => shell.openPath(backupDir()));
 // ---------- Clipes ----------
 ipcMain.handle('clips-set', (_, patch) => {
-  const old = settings.clips; settings.clips = CL.merge({ ...old, ...(patch || {}) }); saveSettings();
-  const n = settings.clips, hw = ['seconds', 'fps', 'res', 'bitrate', 'mic', 'micGain', 'monitor', 'encoder'].some(k => old[k] !== n[k]);
+  const old = settings.clips; patch = patch || {};
+  let next = { ...old, ...patch };
+  if (patch.profile && CL.PROFILES[patch.profile]) next = CL.applyProfile(next, patch.profile);        // perfil pronto: aplica resolução, fps e taxa
+  else if (['res', 'fps', 'bitrate'].some(k => k in patch)) next.profile = 'custom';                    // ajuste manual: vira "personalizado"
+  settings.clips = CL.merge(next); saveSettings();
+  const n = settings.clips, hw = ['seconds', 'fps', 'res', 'bitrate', 'mic', 'micGain', 'monitor', 'encoder', 'load', 'cpuPreset', 'cpuThreads'].some(k => old[k] !== n[k]);
   if (hw && CL.status().running) CL.restart(); else CL.sync();
   push(); return n;
 });
