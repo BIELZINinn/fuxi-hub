@@ -1,4 +1,4 @@
-﻿// Configurações → Microfone: ganho, corte de graves e equalização da voz do microfone do Fuxi, aplicados pelo Equalizer APO (a saída de som não muda).
+// Configurações → Microfone: ganho, corte de graves e equalização da voz do microfone do Fuxi, aplicados pelo Equalizer APO (a saída de som não muda).
 (function () {
   const Q = s => document.querySelector(s);
   const PRE = [['natural', 'Natural'], ['clear', 'Voz clara'], ['radio', 'Voz de rádio'], ['soft', 'Voz suave'], ['custom', 'Personalizado']];
@@ -16,7 +16,7 @@
   function build() {
     if (built || !Q('#mcBox')) return; built = true;
     Q('#mcBox').innerHTML = `<div class="card"><h3>Ajuste do microfone</h3>
-      <div class="srow" style="border-top:0"><div class="lb"><b>Usar o ajuste do hub no microfone</b><small>O hub aplica ganho, corte de graves e equalização à sua voz no microfone do Fuxi H3 (pelo Equalizer APO). A saída de som não muda: o fone continua tocando pela saída que você já usa.</small></div>
+      <div class="srow" style="border-top:0"><div class="lb"><b>Usar o ajuste do hub no microfone</b><small>Melhora a sua voz no microfone do fone. O som que você ouve não muda.</small></div>
         <label class="switch"><span>Microfone</span><input type="checkbox" id="mcOn"><i></i></label></div>
       <div class="mcst" id="mcSt"></div>
       <div class="srow stk"><div class="lb"><b>Estilo da voz</b></div><div class="seg" id="mcPre">${PRE.map(([k, t]) => `<button data-v="${k}">${t}</button>`).join('')}</div></div>

@@ -1,6 +1,6 @@
 const { app, BrowserWindow, ipcMain, shell, dialog, screen, Tray, Menu, globalShortcut, nativeImage, desktopCapturer, session, net, safeStorage } = require('electron');
 const CL = require('./clips');                                                           // clipes dos jogos: buffer de replay + atalho para salvar
-const GD = require('./gdrive');                                                        // login Google + sincronização do backup no Google Drive
+const AC = require('./account');                                                      // conta (Google pelo Supabase) + sincronizacao do backup
 const { execFile, spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
@@ -146,7 +146,7 @@ function loadSettings() {
   settings.userGames = settings.userGames.filter(g => !DATA.games.some(x => !x.user && norm(x.name) === norm(g.name)));      // jogo que entrou na lista oficial deixa de ser 'adicionado por você'
   settings.userGames.forEach(registerUserGame);
 }
-function saveSettings() { try { fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2)); } catch {} try { if (!process.env.FUXI_SHOTS) GD.schedule(); } catch {} }
+function saveSettings() { try { fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2)); } catch {} try { if (!process.env.FUXI_SHOTS) AC.schedule(); } catch {} }
 
 // ---------- perfis ----------
 // suffix: '' = card da aba Jogos · '-banner' = aviso de modo de jogo (largo) · '-icon' = aviso compacto (quadrado). Sem a variante, usa a arte do card.
@@ -324,9 +324,10 @@ function pollDevice() {
 const ALIAS = {
   fortnite: ['fortnite'], valorant: ['valorant'], cs2: ['counterstrikeglobaloffensive', 'counterstrike2', 'cs2'], pubg: ['pubg', 'pubgbattlegrounds'],
   gow: ['godofwar', 'godofwarragnarok'], apex: ['apexlegends'], warzone: ['callofduty', 'callofdutywarzone', 'warzone', 'callofdutyhq', 'callofdutymodernwarfare'],
-  overwatch: ['overwatch', 'overwatch2'], r6: ['rainbowsixsiege', 'tomclancysrainbowsixsiege'], lol: ['leagueoflegends'], gta5: ['grandtheftautov', 'gta5', 'gtav'],
+  overwatch: ['overwatch', 'overwatch2'], r6: ['rainbowsixsiege', 'tomclancysrainbowsixsiege'], lol: ['leagueoflegends'], gta5: ['grandtheftautov', 'gta5', 'gtav', 'fivem'],
   rocketleague: ['rocketleague'], cyberpunk: ['cyberpunk2077'], eldenring: ['eldenring'], rdr2: ['reddeadredemption2', 'rdr2'], dota2: ['dota2', 'dota2beta'],
-  bf2042: ['battlefield2042', 'bf2042'], tarkov: ['escapefromtarkov'], witcher3: ['thewitcher3wildhunt', 'thewitcher3', 'witcher3'], thefinals: ['thefinals']
+  bf2042: ['battlefield2042', 'bf2042'], tarkov: ['escapefromtarkov'], witcher3: ['thewitcher3wildhunt', 'thewitcher3', 'witcher3'], thefinals: ['thefinals'],
+  bf6: ['battlefield6','bf6'], tabg: ['totallyaccuratebattlegrounds','tabg'], efootball: ['efootball'], fc26: ['fc26','eafc26','easportsfc26'], fh6: ['forzahorizon6'], ets2: ['eurotrucksimulator2'], phasmophobia: ['phasmophobia'], devour: ['devour'], theforest: ['theforest'], deadisland: ['deadisland','deadislanddefinitiveedition'], deceit2: ['deceit2'], superanimal: ['superanimalroyale'], paladins: ['paladins'], splitgate: ['splitgate','splitgatearenareloaded'], rogue: ['roguecompany'], combatmaster: ['combatmaster'], destiny2: ['destiny2'], mkx: ['mortalkombatx'], brawlhalla: ['brawlhalla'], lego: ['legomarvelsuperheroes'], avengers: ['marvelsavengers'], awayout: ['awayout'], lis2: ['lifeisstrange2'], humanfall: ['humanfallflat'], pcbs: ['pcbuildingsimulator'], comedynight: ['comedynight'], onearmedcook: ['onearmedcook']
 };
 const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
 const LIB = [/\\steamapps\\common\\([^\\]+)\\/i, /\\epic games\\(?!launcher|epicgameslauncher|directxredist|portal|epic online services)([^\\]+)\\/i, /\\riot games\\(?!riot client)([^\\]+)\\/i,
@@ -392,7 +393,7 @@ ipcMain.handle('open-data-folder', () => shell.openPath(app.getPath('userData'))
 // ---------- Backup e restauração ----------
 // O backup guarda tudo que é seu: presets (editados e criados), preset por jogo, avisos, atalhos, abertura, favoritos, estatísticas e programas vinculados.
 let lastBackup = null;
-const BACKUP_KEYS = ['auto', 'overrides', 'manual', 'custom', 'assign', 'notify', 'hotkeys', 'closeToTray', 'intro', 'exes', 'favorites', 'stats', 'ui', 'detectGeneric', 'audioSwitch', 'micVol', 'startup', 'cloud', 'media', 'badge', 'nowplaying', 'micfx', 'rules', 'rulesEnabled', 'surround', 'clips'];
+const BACKUP_KEYS = ['auto', 'overrides', 'manual', 'custom', 'assign', 'notify', 'hotkeys', 'closeToTray', 'intro', 'exes', 'favorites', 'stats', 'ui', 'detectGeneric', 'audioSwitch', 'micVol', 'startup', 'cloud', 'media', 'badge', 'nowplaying', 'micfx', 'rules', 'rulesEnabled', 'surround', 'clips', 'profile', 'usage', 'ach'];
 const ID_OK = /^[\w-]{1,40}$/;
 const makeBackup = () => { const s = {}; for (const k of BACKUP_KEYS) if (k in settings) s[k] = settings[k]; return { app: 'fuxi-hub', version: app.getVersion(), exportedAt: new Date().toISOString(), settings: s }; };
 const backupDir = () => { const d = path.join(app.getPath('userData'), 'backups'); fs.mkdirSync(d, { recursive: true }); return d; };
@@ -409,6 +410,7 @@ function applyBackup(b) {                                                       
   if (!b || b.app !== 'fuxi-hub' || !b.settings || typeof b.settings !== 'object') return false;
   const s = b.settings, next = { ...settings }, isObj = o => o && typeof o === 'object' && !Array.isArray(o), ids = DATA.games.map(g => g.id);
   if (typeof s.auto === 'boolean') next.auto = s.auto;
+  if (isObj(s.profile)) next.profile = cleanProfile(s.profile);
   if (isObj(s.overrides)) { next.overrides = {}; for (const [k, v] of Object.entries(s.overrides)) if (ID_OK.test(k) && isObj(v) || (ID_OK.test(k) && Array.isArray(v))) next.overrides[k] = EQMath.normalize(v, BANDS); }
   if (typeof s.manual === 'string' && ID_OK.test(s.manual)) next.manual = s.manual;
   if (Array.isArray(s.custom)) next.custom = s.custom.filter(c => c && typeof c.id === 'string' && ID_OK.test(c.id) && typeof c.name === 'string').slice(0, 100).map(c => {
@@ -435,7 +437,10 @@ function applyBackup(b) {                                                       
   if (typeof s.audioSwitch === 'boolean') next.audioSwitch = s.audioSwitch;
   if (Array.isArray(s.favorites)) next.favorites = s.favorites.filter(x => ids.includes(x));
   if (isObj(s.exes)) { next.exes = {}; for (const [k, v] of Object.entries(s.exes)) if (ids.includes(k) && Array.isArray(v)) next.exes[k] = v.filter(x => typeof x === 'string' && EXE_OK.test(x)).slice(0, 20); }
-  if (isObj(s.stats)) { next.stats = {}; for (const [k, v] of Object.entries(s.stats)) if (ids.includes(k) && isObj(v)) next.stats[k] = { count: Math.max(0, +v.count || 0), last: Math.max(0, +v.last || 0), ms: Math.max(0, +v.ms || 0) }; }
+  // horas, dias de uso e conquistas nunca diminuem ao restaurar: fica sempre o maior entre este PC e o backup
+  if (isObj(s.stats)) { next.stats = { ...settings.stats }; for (const [k, v] of Object.entries(s.stats)) if (ids.includes(k) && isObj(v)) { const c = next.stats[k] || {}; next.stats[k] = { count: Math.max(0, +v.count || 0, c.count || 0), last: Math.max(0, +v.last || 0, c.last || 0), ms: Math.max(0, +v.ms || 0, c.ms || 0) }; } }
+  if (isObj(s.usage) && Array.isArray(s.usage.days)) next.usage = { days: [...new Set([...((settings.usage && settings.usage.days) || []), ...s.usage.days.filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d))])].sort().slice(-400) };
+  if (isObj(s.ach)) { next.ach = { ...settings.ach }; for (const [k, v] of Object.entries(s.ach)) if (/^[\w-]{1,30}$/.test(k) && Number.isFinite(+v)) next.ach[k] = next.ach[k] ? Math.min(next.ach[k], +v) : +v; }
   if (Number.isFinite(+s.micVol)) next.micVol = Math.max(1, Math.min(100, +s.micVol));
   settings = next; saveSettings(); registerHotkeys(); applyEq(settings.manual || 'default'); push();
   return true;
@@ -484,14 +489,17 @@ ipcMain.handle('clips-choose-dir', async () => {
   if (r.canceled || !r.filePaths[0]) return null;
   settings.clips = CL.merge({ ...settings.clips, dir: r.filePaths[0] }); saveSettings(); push(); return settings.clips.dir;
 });
-// ---------- Google Drive ----------
-ipcMain.handle('gdrive-set-client', (_, id, secret) => GD.setClient(id, secret));
-ipcMain.handle('gdrive-login', () => GD.login());
-ipcMain.handle('gdrive-logout', () => GD.logout());
-ipcMain.handle('gdrive-sync', () => GD.sync());
-ipcMain.handle('gdrive-restore', async () => {
-  const c = await dialog.showMessageBox(win, { type: 'question', buttons: [tm('Restaurar'), tm('Cancelar')], defaultId: 1, cancelId: 1, title: tm('Google Drive'), message: tm('Substituir suas configurações atuais pelo backup do Google Drive?') });
-  return c.response === 0 ? GD.sync({ forcePull: true }) : null;
+// ---------- Conta (Supabase) ----------
+// perfil personalizado: só aceita valores conhecidos/curtos
+const cleanProfile = p => { const o = p && typeof p === 'object' ? p : {}, txt = (v, n) => (typeof v === 'string' ? v.replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, n) : '');
+  return { avatar: /^[a-z]{1,12}$/.test(o.avatar) ? o.avatar : 'fone', name: txt(o.name, 24), color: /^#[0-9a-f]{6}$/i.test(o.color) ? o.color : '#2ef2ff', skills: (Array.isArray(o.skills) ? o.skills : []).map(s => txt(s, 16)).filter(Boolean).slice(0, 3), fav: ID_OK.test(o.fav || '') ? o.fav : '' }; };
+ipcMain.handle('profile-set', (_, p) => { settings.profile = cleanProfile(p); saveSettings(); push(); return settings.profile; });
+ipcMain.handle('account-login', () => AC.login());
+ipcMain.handle('account-logout', () => AC.logout());
+ipcMain.handle('account-sync', () => AC.sync());
+ipcMain.handle('account-restore', async () => {
+  const c = await dialog.showMessageBox(win, { type: 'question', buttons: [tm('Restaurar'), tm('Cancelar')], defaultId: 1, cancelId: 1, title: tm('Sua conta'), message: tm('Substituir suas configurações atuais pelo backup da nuvem?') });
+  return c.response === 0 ? AC.sync({ forcePull: true }) : null;
 });
 if (process.env.FUXI_SHOTS) ipcMain.handle('test-hook', async (_, what) => {     // só existe nos testes automáticos
   const out = {};
@@ -979,7 +987,7 @@ async function pollGames() {
   }
 }
 
-function snapshot() { return { ...state, gdrive: GD.status(), clips: CL.status(), clipsCfg: settings.clips, auto: settings.auto, notify: settings.notify, hotkeys: settings.hotkeys, hotkeyErrors, closeToTray: settings.closeToTray, autostart, intro: settings.intro, startup: settings.startup, favorites: settings.favorites, stats: settings.stats, ui: settings.ui, detectGeneric: settings.detectGeneric, audioSwitch: settings.audioSwitch, lastBackup, surroundCfg: settings.surround, hesuvi: hesuviInfo(), cloudCfg: settings.cloud, mediaCfg: settings.media, badgeCfg: settings.badge, npCfg: settings.nowplaying, packaged: app.isPackaged, news: newsFor(),  gpu: GPU_ON, gpuSaved: settings.gpu === true, remoteCfg: { enabled: settings.remote.enabled, on: !!remoteSrv }, micFx: settings.micfx, updateCfg: settings.update, update: state.update || { status: 'idle' }, micApo: state.micApo || null, tutorial: settings.tutorial, ach: settings.ach, achSeeded: settings.achSeeded, usageDays: settings.usage.days, rules: settings.rules, rulesEnabled: settings.rulesEnabled, version: app.getVersion(), dataDir: app.getPath('userData'),
+function snapshot() { return { ...state, account: AC.status(), profile: settings.profile || null, clips: CL.status(), clipsCfg: settings.clips, auto: settings.auto, notify: settings.notify, hotkeys: settings.hotkeys, hotkeyErrors, closeToTray: settings.closeToTray, autostart, intro: settings.intro, startup: settings.startup, favorites: settings.favorites, stats: settings.stats, ui: settings.ui, detectGeneric: settings.detectGeneric, audioSwitch: settings.audioSwitch, lastBackup, surroundCfg: settings.surround, hesuvi: hesuviInfo(), cloudCfg: settings.cloud, mediaCfg: settings.media, badgeCfg: settings.badge, npCfg: settings.nowplaying, packaged: app.isPackaged, news: newsFor(),  gpu: GPU_ON, gpuSaved: settings.gpu === true, remoteCfg: { enabled: settings.remote.enabled, on: !!remoteSrv }, micFx: settings.micfx, updateCfg: settings.update, update: state.update || { status: 'idle' }, micApo: state.micApo || null, tutorial: settings.tutorial, ach: settings.ach, achSeeded: settings.achSeeded, usageDays: settings.usage.days, rules: settings.rules, rulesEnabled: settings.rulesEnabled, version: app.getVersion(), dataDir: app.getPath('userData'),
   skipIntro: process.argv.includes('--hidden') || !!process.env.FUXI_SHOTS || winCreated > 1, noSound: !!process.env.FUXI_NO_SOUND,   /* início escondido (Windows) e testes não tocam a abertura */ profiles: allProfiles(), bands: BANDS, engine: { ...(state.engine || engineStatus()), registered: !!(state.apo && state.apo.fuxi), apoDevices: state.apo ? state.apo.count : 0 } }; }
 function push() { try { updateBadge(); } catch {} if (win && !win.isDestroyed()) win.webContents.send('state', snapshot()); if (mini && !mini.isDestroyed() && mini.isVisible()) mini.webContents.send('state', snapshot()); }
 let hotkeyErrors = {};
@@ -1731,8 +1739,8 @@ app.whenReady().then(() => {
   settingsPath = path.join(app.getPath('userData'), 'settings.json');
   CL.init({ app, cfg: () => settings.clips, native, onChange: () => push(), inGame: () => !!state.game, gameName: () => state.gameName, screenH: i => { const d = screen.getAllDisplays(); const x = d[i] || screen.getPrimaryDisplay(); return Math.round(x.size.height * x.scaleFactor); }, fileUrl: p => pathToFileURL(p).href,
     trash: p => shell.trashItem(p).catch(() => { try { fs.unlinkSync(p); } catch {} }) });
-  GD.init({ app, shell, dialog, safeStorage, getWin: () => (win && !win.isDestroyed() ? win : null), makeBackup, applyBackup, tm, lang: () => settings.ui.lang, onChange: () => push() });
-  loadSettings(); saveSettings(); startExtServer(); if (!process.env.FUXI_SHOTS) { GD.start(); setTimeout(() => { try { CL.sync(); } catch {} }, 3000); } if (settings.remote.enabled) setTimeout(startRemote, 1500);
+  AC.init({ app, shell, dialog, safeStorage, getWin: () => (win && !win.isDestroyed() ? win : null), makeBackup, applyBackup, tm, lang: () => settings.ui.lang, onChange: () => push() });
+  loadSettings(); saveSettings(); startExtServer(); if (!process.env.FUXI_SHOTS) { AC.start(); setTimeout(() => { try { CL.sync(); } catch {} }, 3000); } if (settings.remote.enabled) setTimeout(startRemote, 1500);
   if (!process.env.FUXI_SHOTS) autoBackup();                                  // testes não mexem na pasta de backups
   createMainWindow(false);
   try { createTray(); } catch {}

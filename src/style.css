@@ -303,3 +303,30 @@ body.nofx .gc{transform:none!important}body.nofx .gc .gl{display:none}body.nofx 
 #p-settings .cfgbody .card>.srow:has(> .switch):hover .lb small{-webkit-line-clamp:unset;overflow:visible}
 #p-settings .cfgbody .card>.srow:not(:has(> .switch)){padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.06)}
 @media(max-width:900px){#p-settings .cfgbody .card{grid-template-columns:1fr}}
+/* ===== interface simples ===== */
+.ferr{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 16px;margin-top:12px;border-radius:14px;border:1px solid rgba(255,176,46,.35);background:rgba(255,176,46,.08)}
+.ferr b{display:block;font-size:13.5px;color:#ffc66b;margin-bottom:2px}.ferr span{font-size:12.5px;color:#d8d8de}
+.ferr button{flex:none}
+#acErr,#asErr{color:inherit!important;padding:0!important;border:0!important;background:none!important}
+.bandpanel:not(.fine) label:has(#bpQ),.bandpanel:not(.fine) label:has(#bpT),.bandpanel .bph{display:none}
+.bandpanel .finebtn{margin-left:auto}
+/* Configurações: a explicação só aparece quando o mouse está sobre a opção */
+#p-settings .cfgbody .card>.srow:has(> .switch){position:relative}
+#p-settings .cfgbody .card>.srow:has(> .switch) .lb small{display:none}
+#p-settings .cfgbody .card>.srow:has(> .switch):hover{z-index:5}
+#p-settings .cfgbody .card>.srow:has(> .switch):hover .lb small{display:block;position:absolute;left:0;right:0;top:calc(100% + 6px);padding:10px 12px;border-radius:12px;background:#15151b;border:1px solid #2a2a33;box-shadow:0 12px 30px -10px #000;overflow:visible;-webkit-line-clamp:unset;pointer-events:none}
+#bandrow .bc em,#eqinfo{display:none}
+
+/* ===== perfil ===== */
+#pfBox{margin-bottom:14px}
+.pfhead{display:flex;align-items:center;gap:18px}.pfhead>button{margin-left:auto}
+.pfring{display:flex;padding:3px;border-radius:50%;border:2px solid var(--c,#2a2a33)}
+.pfinfo h2{margin:0 0 8px;font-size:22px}.pfinfo small{display:block;margin-top:8px;color:#9a9aa4}
+.pfchips{display:flex;gap:6px;flex-wrap:wrap}.pfchips i{font-style:normal;font-size:12px;padding:4px 10px;border-radius:99px;border:1px solid var(--c)}.pfchips em{font-style:normal;font-size:12.5px;color:#9a9aa4}
+.pflab{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8a8a94;margin:16px 0 8px}
+.pfavs,.pfcolors,.pfskills{display:flex;flex-wrap:wrap;gap:10px}
+.pfav{background:none;border:2px solid transparent;border-radius:50%;padding:3px;cursor:pointer;display:flex}.pfav.on{border-color:var(--c)}
+.pfcolors button{width:28px;height:28px;border-radius:50%;border:2px solid transparent;cursor:pointer}.pfcolors button.on{border-color:#fff}
+.pfskills button{background:#111116;border:1px solid #26262e;color:#c9c9d0;border-radius:99px;padding:7px 14px;cursor:pointer;font:inherit;font-size:12.5px}.pfskills button.on{border-color:var(--ac);color:#fff;background:#1b1b24}
+#pfBox .inp,#pfBox .sel{min-width:260px}
+.pfbtns{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}

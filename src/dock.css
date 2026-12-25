@@ -1,0 +1,26 @@
+/* Menu em barra flutuante no pé da janela (mesmo estilo da dock do Nexus Control): o ícone sob o mouse cresce, os vizinhos crescem menos, o nome aparece num balão por cima */
+nav.rail{top:auto;bottom:12px;left:50%;right:auto;width:max-content;height:64px;transform:translateX(-50%);flex-direction:row;align-items:flex-end;justify-content:center;gap:10px;padding:0 14px 11px;border:1px solid var(--line);border-radius:22px;overflow:visible;z-index:6;animation:dockUp .75s cubic-bezier(.16,1.35,.3,1) .15s backwards}
+@keyframes dockUp{from{opacity:0;translate:0 90px;scale:.6}}
+/* borda colorida que acende com o mouse */
+nav.rail::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;background:conic-gradient(from 210deg,var(--ac),#4a6bff,#8b5cf6,#ff3fb4,#ffb347,#3ee6a8,var(--ac));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.35;transition:opacity .3s}
+nav.rail:hover::before{opacity:1}
+nav.rail .rind{display:none}
+nav.rail .nav{flex:none;width:42px;height:42px;border-radius:999px;background:#111116;border:1px solid var(--line);transition:width .14s ease-out,height .14s ease-out,background .3s,box-shadow .3s}
+nav.rail .nav:hover{transform:none}
+nav.rail .nav:active{transform:scale(.92)}
+nav.rail .nav svg{width:50%;height:50%}
+nav.rail .nav:hover svg{transform:none}
+nav.rail .nav.on{background:color-mix(in srgb,var(--ac) 14%,#060607);box-shadow:0 0 18px -4px var(--ac);border-radius:999px}
+nav.rail .nav.on:before{border-radius:999px}
+/* ponto embaixo da aba aberta */
+nav.rail .nav.on i.dot,nav.rail .nav i.dot{position:absolute;left:50%;bottom:-8px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--ac);opacity:0}
+nav.rail .nav.on i.dot{opacity:1}
+/* nome da aba num balão acima do ícone */
+nav.rail .nav:after{left:50%;top:auto;bottom:calc(100% + 10px);transform:translate(-50%,6px)}
+nav.rail .nav:hover:after{transform:translate(-50%,0)}
+/* o conteúdo usa a largura toda e termina acima da barra */
+main{inset:36px 0 86px 0}
+.toast{bottom:96px}
+@media(max-width:720px){nav.rail{gap:6px;padding:0 10px 11px}nav.rail .nav{width:38px;height:38px}}
+#p-home{overflow-x:hidden}
+#tour .tcard:not(.mid){bottom:96px}

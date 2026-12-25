@@ -254,5 +254,85 @@
         "El disco, la insignia y los avisos vuelven al frente cuando se abre el juego, para no quedar ocultos detrás (en pantalla completa exclusiva Windows no lo permite)."
       ]
     ]
+  },
+  "0.5.13": {
+    "pt": [
+      [
+        "Entre com o Google",
+        "Suas configurações e horas ficam guardadas na conta. Depois de formatar o PC, é só entrar de novo."
+      ],
+      [
+        "Perfil personalizado",
+        "Escolha foto, nome, cor, habilidades e jogo favorito na aba Seu perfil."
+      ],
+      [
+        "27 jogos novos",
+        "Battlefield 6, eFootball, FC 26, Forza Horizon 6, Phasmophobia e mais, com foto e preset próprios."
+      ],
+      [
+        "Menu embaixo",
+        "A navegação agora é uma barra flutuante na parte de baixo."
+      ],
+      [
+        "Mais simples",
+        "Menos opções técnicas e erros que dizem o que fazer."
+      ],
+      [
+        "Áudio dos clipes",
+        "Corrigido o som picotando nos clipes."
+      ]
+    ],
+    "en": [
+      [
+        "Sign in with Google",
+        "Your settings and hours are saved to your account."
+      ],
+      [
+        "Custom profile",
+        "Pick a picture, name, color, skills and favorite game."
+      ],
+      [
+        "27 new games",
+        "With their own art and preset."
+      ],
+      [
+        "Bottom bar",
+        "Navigation is now a floating bar at the bottom."
+      ],
+      [
+        "Simpler",
+        "Fewer technical options and errors that tell you what to do."
+      ],
+      [
+        "Clip audio",
+        "Fixed choppy sound in clips."
+      ]
+    ],
+    "es": [
+      [
+        "Inicia sesión con Google",
+        "Tus ajustes y horas se guardan en tu cuenta."
+      ],
+      [
+        "Perfil personalizado",
+        "Elige foto, nombre, color, habilidades y juego favorito."
+      ],
+      [
+        "27 juegos nuevos",
+        "Con su propia imagen y preset."
+      ],
+      [
+        "Barra inferior",
+        "La navegación ahora es una barra flotante abajo."
+      ],
+      [
+        "Más simple",
+        "Menos opciones técnicas y errores que dicen qué hacer."
+      ],
+      [
+        "Audio de los clips",
+        "Corregido el sonido entrecortado en los clips."
+      ]
+    ]
   }
 }

@@ -140,8 +140,9 @@ function cardSub(p, st) {                                              // o subt
   return p.assigned ? 'Preset: ' + ((prof(p.assigned) || {}).name || '—') : p.tag;
 }
 const GENRE = { fortnite: 'tiro', valorant: 'tiro', cs2: 'tiro', pubg: 'tiro', apex: 'tiro', warzone: 'tiro', overwatch: 'tiro', r6: 'tiro', tarkov: 'tiro', bf2042: 'tiro', thefinals: 'tiro',
-  gow: 'aventura', gta5: 'aventura', cyberpunk: 'aventura', eldenring: 'aventura', rdr2: 'aventura', witcher3: 'aventura', lol: 'esports', dota2: 'esports', rocketleague: 'esports' };
-const GENRES = [['all', 'Todos'], ['fav', '★ Favoritos'], ['tiro', 'Tiro'], ['aventura', 'Aventura'], ['esports', 'Esports']];
+  gow: 'aventura', gta5: 'aventura', cyberpunk: 'aventura', eldenring: 'aventura', rdr2: 'aventura', witcher3: 'aventura', lol: 'esports', dota2: 'esports', rocketleague: 'esports',
+  bf6: 'tiro', tabg: 'tiro', efootball: 'esports', fc26: 'esports', fh6: 'corrida', ets2: 'corrida', phasmophobia: 'terror', devour: 'terror', theforest: 'terror', deadisland: 'terror', deceit2: 'terror', superanimal: 'tiro', paladins: 'tiro', splitgate: 'tiro', rogue: 'tiro', combatmaster: 'tiro', destiny2: 'tiro', mkx: 'esports', brawlhalla: 'esports', lego: 'aventura', avengers: 'aventura', awayout: 'aventura', lis2: 'aventura', humanfall: 'aventura', pcbs: 'aventura', comedynight: 'aventura', onearmedcook: 'aventura' };
+const GENRES = [['all', 'Todos'], ['fav', '★ Favoritos'], ['tiro', 'Tiro'], ['aventura', 'Aventura'], ['esports', 'Esports'], ['terror', 'Terror'], ['corrida', 'Corrida']];
 let gFilter = 'all', gQuery = '', gEls = {}, gSort = 'fav';
 try { gSort = localStorage.getItem('fuxi.gSort') || 'fav'; } catch {}
 const norm0 = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -537,28 +538,19 @@ let hidOut = '';
 function renderDevice() {
   const d = S.device, e = S.engine || {};
   const engine = !e.installed
-    ? `<span class="bad">Equalizador (Equalizer APO) não instalado.</span> Sem ele o hub reconhece o fone, mas não altera o som.`
-    : !d.known ? `<span class="ok">Motor instalado.</span> Conecte o Fuxi para continuar.`
-    : !e.registered ? `<span class="bad">Falta ativar o motor no Fuxi.</span> Abra o Device Selector, marque <b>Headphones (Fuxi-H3)</b> em "Playback devices", clique OK e reinicie o PC.`
+    ? `<span class="bad">Equalizador não instalado.</span> Clique no botão abaixo para instalar.`
+    : !d.known ? `<span class="ok">Quase lá.</span> Conecte o Fuxi para continuar.`
+    : !e.registered ? `<span class="bad">Falta ativar o equalizador.</span> Clique em "Ativar no fone", marque <b>Fuxi-H3</b>, confirme e reinicie o PC.`
     : e.needsAdmin ? `<span class="bad">Sem permissão para gravar.</span> Abra o hub como administrador.`
-    : e.linked ? `<span class="ok">Motor ativo no Fuxi.</span> Os presets são enviados ao motor assim que você troca de preset ou abre um jogo. Se o som não mudar, reinicie o PC uma vez.`
-    : `<span class="ok">Motor encontrado.</span> Ligando o hub ao motor…`;
+    : e.linked ? `<span class="ok">Tudo certo.</span> Se o som não mudar, reinicie o PC uma vez.`
+    : `Preparando o equalizador…`;
   $('#devcards').innerHTML = `
-    <div class="card"><h3>Fone</h3><p>${d.known ? '<span class="ok">Fuxi H3</span> · USB (VID 040B / PID 0897)' : d.connected ? 'Genérico: ' + esc(d.name || '—') : '<span class="bad">Nenhum fone detectado</span>'}</p></div>
-    <div class="card"><h3>Motor de equalização</h3><p>${engine}</p>
-      <div class="btns">${e.installed ? '<button class="ghost" id="bCfg">Abrir Device Selector</button>' : '<button class="solid" id="bEng" style="margin:0">Baixar Equalizer APO</button>'}</div></div>
-    <div class="card"><h3>Canal HID do fone</h3><p id="hidInfo">Lendo…</p>
-      <div class="btns"><button class="ghost" id="bHid">Atualizar</button><button class="ghost" id="bMon">Escutar 12s (aperte botões do fone)</button></div><pre id="hidOut">${esc(hidOut)}</pre></div>
-    <div class="card"><h3>Saídas de áudio detectadas</h3><p>${(d.others || []).map(esc).join('<br>') || '—'}</p></div>`;
+    <div class="card"><h3>Fone</h3><p>${d.known ? '<span class="ok">Fuxi H3 conectado</span>' : d.connected ? 'Genérico: ' + esc(d.name || '—') : '<span class="bad">Nenhum fone detectado</span>'}</p></div>
+    <div class="card"><h3>Equalizador</h3><p>${engine}</p>
+      <div class="btns">${e.installed ? '<button class="ghost" id="bCfg">Ativar no fone</button>' : '<button class="solid" id="bEng" style="margin:0">Instalar equalizador</button>'}</div></div>`;
   const b = id => document.getElementById(id);
   if (b('bEng')) b('bEng').onclick = () => hub.openEnginePage();
-  if (b('bCfg')) b('bCfg').onclick = async () => { if (!await hub.openConfigurator()) toast('Device Selector não encontrado'); };
-  b('bHid').onclick = loadHid;
-  b('bMon').onclick = async () => {
-    hidOut = 'Escutando… aperte botões, gire a roda de volume, ligue/desligue o microfone.'; b('hidOut').textContent = hidOut;
-    const lines = await hub.hidMonitor(12);
-    hidOut = lines.length ? lines.join('\n') : 'Nenhum relatório recebido neste período.'; b('hidOut').textContent = hidOut;
-  };
+  if (b('bCfg')) b('bCfg').onclick = async () => { if (!await hub.openConfigurator()) FuxiErr.toast('equalizador'); };
 }
 async function loadHid() {
   const el = document.getElementById('hidInfo'); if (!el) return;
@@ -958,7 +950,7 @@ function renderConfig() {
     stDelEl = slider(0, v => { const s = Math.round(v / 100 * 30); $('#stDelV').textContent = s === 0 ? 'na hora' : s + ' s'; clearTimeout(tSt); tSt = setTimeout(() => hub.setStartup({ delay: s }), 180); });
     $('#stDelSl').replaceWith(stDelEl);
     $('#sgBox').insertAdjacentHTML('beforeend', `<div class="card"><h3>Desempenho</h3>
-      <div class="srow" style="border-top:0"><div class="lb"><b>Aceleração por GPU</b><small>Desligada: o app usa bem menos memória (cerca de 500 MB a menos) e fica leve na bandeja, com animações um pouco menos fluidas. Ligada: animações no máximo e o modelo 3D mais suave, com mais memória. Reinicia o app ao mudar.</small></div>
+      <div class="srow" style="border-top:0"><div class="lb"><b>Aceleração por GPU</b><small>Animações mais suaves, usando mais memória. O app reinicia ao mudar.</small></div>
         <label class="switch"><span>GPU</span><input type="checkbox" id="gpuOn"><i></i></label></div>
       <div class="srow"><div class="lb"><b>Modo jogo</b><small>Quando um aplicativo estiver em tela cheia (jogo, vídeo), o hub fica só com o essencial e deixa a parte visual parada para poupar o PC. Ao sair da tela cheia, tudo volta sozinho.</small></div>
         <label class="switch"><span>Modo jogo</span><input type="checkbox" id="gmOn"><i></i></label></div>
@@ -996,20 +988,17 @@ function renderConfig() {
     $('#bkOut').onclick = async () => { const r = await hub.backupExport(); if (r) toast('Backup salvo: ' + r); else if (r === false) toast('Não consegui salvar o backup'); };
     $('#bkIn').onclick = async () => { const r = await hub.backupImport(); if (r === true) toast('Backup restaurado'); else if (r === false) toast('Esse arquivo não é um backup válido do Fuxi Hub'); };
     $('#bkDir').onclick = () => hub.openBackupFolder();
-    $('#sgBox').insertAdjacentHTML('beforeend', `<div class="card"><h3>Google Drive</h3>
-      <div class="srow"><div class="lb"><b id="gdTitle">Salvar tudo no Google Drive</b><small id="gdSub">Entre com sua conta Google e o hub guarda seus presets, atalhos, avisos e o resto numa pasta oculta do seu Drive. Depois de formatar o PC, é só entrar de novo.</small></div>
-        <div class="btns" style="margin:0"><button class="ghost" id="gdLogin">Entrar com Google</button><button class="ghost" id="gdLogout" hidden>Sair</button></div></div>
-      <div id="gdSetup" class="srow" style="display:block"><div class="lb"><b>Credenciais do Google (uma vez só)</b><small>Cole o Client ID e o Client Secret criados no Google Cloud Console (tipo “App para computador”).</small></div>
-        <div class="btns" style="margin:8px 0 0;flex-wrap:wrap"><input id="gdId" placeholder="Client ID (…apps.googleusercontent.com)" style="flex:2;min-width:220px"><input id="gdSec" type="password" placeholder="Client Secret" style="flex:1;min-width:140px"><button class="ghost" id="gdSave">Salvar</button></div></div>
-      <div id="gdActs" class="srow" hidden><div class="lb"><b>Sincronização automática</b><small id="gdLast"></small></div>
-        <div class="btns" style="margin:0"><button class="ghost" id="gdSync">Sincronizar agora</button><button class="ghost" id="gdRest">Restaurar do Drive</button></div></div>
-      <div id="gdErr" class="srow" hidden style="color:#ff6b6b"></div></div>`);
-    const gdRes = r => { if (r && r.ok === false && r.error) toast(r.error); else if (r && r.action === 'enviado') toast('Salvo no Google Drive'); else if (r && r.action === 'restaurado') toast('Configurações restauradas do Google Drive'); else if (r && r.action === 'igual') toast('Já está tudo sincronizado'); };
-    $('#gdSave').onclick = async () => { const r = await hub.gdriveSetClient($('#gdId').value, $('#gdSec').value); if (r && r.ok) { $('#gdSec').value = ''; toast('Credenciais salvas'); } else if (r && r.error) toast(r.error); };
-    $('#gdLogin').onclick = async () => { toast('Abrindo o navegador para entrar no Google…'); gdRes(await hub.gdriveLogin()); };
-    $('#gdLogout').onclick = async () => { await hub.gdriveLogout(); toast('Você saiu da conta Google'); };
-    $('#gdSync').onclick = async () => gdRes(await hub.gdriveSync());
-    $('#gdRest').onclick = async () => gdRes(await hub.gdriveRestore());
+    $('#sgBox').insertAdjacentHTML('afterbegin', `<div class="card"><h3>Sua conta</h3>
+      <div class="srow" style="border-top:0"><div class="lb"><b id="acTitle">Entre com sua conta Google</b><small>O hub guarda seus presets, atalhos, avisos e o resto na sua conta. Depois de formatar o PC, é só entrar de novo.</small></div>
+        <div class="btns" style="margin:0"><button class="ghost" id="acLogin">Entrar com Google</button><button class="ghost" id="acLogout" hidden>Sair</button></div></div>
+      <div id="acActs" class="srow" hidden><div class="lb"><b>Sincronização automática</b><small id="acLast"></small></div>
+        <div class="btns" style="margin:0"><button class="ghost" id="acSync">Sincronizar agora</button><button class="ghost" id="acRest">Restaurar da nuvem</button></div></div>
+      <div id="acErr" class="srow" hidden style="color:#ff6b6b"></div></div>`);
+    const acRes = r => { if (r && r.ok === false && r.error) FuxiErr.toast(r.error); else if (r && r.action === 'enviado') toast('Salvo na sua conta'); else if (r && r.action === 'restaurado') toast('Configurações restauradas da nuvem'); else if (r && r.action === 'igual') toast('Já está tudo sincronizado'); };
+    $('#acLogin').onclick = async () => { toast('Abrindo o navegador para entrar com o Google…'); acRes(await hub.accountLogin()); };
+    $('#acLogout').onclick = async () => { await hub.accountLogout(); toast('Você saiu da conta'); };
+    $('#acSync').onclick = async () => acRes(await hub.accountSync());
+    $('#acRest').onclick = async () => acRes(await hub.accountRestore());
     $('#anBox').innerHTML = `<div class="card"><h3>Animações do app</h3>
       <div class="srow"><div class="lb"><b>Reduzir animações</b><small>Desliga os movimentos da interface (transições, brilhos e entradas). Bom para PCs mais fracos ou se movimento te incomoda.</small></div>
         <label class="switch"><span>Reduzir</span><input type="checkbox" id="uiRm"><i></i></label></div>
@@ -1101,16 +1090,15 @@ function renderConfig() {
   if (stDelEl && !stDelEl.isDrag()) stDelEl.set(Math.round(st.delay / 30 * 100)); $('#stDelV').textContent = st.delay === 0 ? 'na hora' : st.delay + ' s';
   document.querySelectorAll('#sgBox .stup').forEach(r => r.style.opacity = as.on || !as.available ? 1 : .5);
   $('#asSub').textContent = as.available ? 'Abre o hub na tela, com a abertura animada, ao ligar o PC — sem pedir permissão.' : 'Disponível na versão instalada (aqui você está em modo de desenvolvimento).';
-  $('#asErr').hidden = !as.error; $('#asErr').textContent = as.error || '';
+  FuxiErr.show($('#asErr'), as.error);
   $('#jgDet').checked = S.detectGeneric !== false;
   $('#asw').checked = S.audioSwitch !== false;
   $('#bkAuto').textContent = 'O hub guarda sozinho uma cópia por dia (as 7 últimas).' + (S.lastBackup ? ' Última: ' + S.lastBackup.split('-').reverse().join('/') + '.' : '');
-  { const g = S.gdrive || {}, on = !!g.loggedIn;
-    $('#gdSetup').style.display = g.configured ? 'none' : 'block'; $('#gdActs').hidden = !on; $('#gdLogout').hidden = !on;
-    $('#gdLogin').hidden = on || !g.configured; $('#gdLogin').disabled = !!g.busy; $('#gdSync').disabled = !!g.busy; $('#gdRest').disabled = !!g.busy;
-    $('#gdTitle').textContent = on ? 'Conectado: ' + (g.email || 'Google') : 'Salvar tudo no Google Drive';
-    $('#gdLast').textContent = g.busy ? 'Sincronizando…' : 'O hub envia sozinho cada mudança e confere o Drive de tempos em tempos.' + (g.last ? ' Última vez: ' + new Date(g.last).toLocaleString() + '.' : '');
-    $('#gdErr').hidden = !g.error; $('#gdErr').textContent = g.error || ''; }
+  { const g = S.account || {}, on = !!g.loggedIn;
+    $('#acActs').hidden = !on; $('#acLogout').hidden = !on; $('#acLogin').hidden = on; $('#acSync').disabled = !!g.busy; $('#acRest').disabled = !!g.busy;
+    $('#acTitle').textContent = on ? 'Conectado: ' + (g.name || g.email || 'Google') : 'Entre com sua conta Google';
+    $('#acLast').textContent = g.busy ? 'Sincronizando…' : 'O hub envia sozinho cada mudança e confere a nuvem de tempos em tempos.' + (g.last ? ' Última vez: ' + new Date(g.last).toLocaleString() + '.' : '');
+    FuxiErr.show($('#acErr'), g.error); }
   const links = S.profiles.filter(p => p.userExe && p.userExe.length);
   $('#jgLinks').innerHTML = links.length ? links.map(p => `<div class="lkrow"><div><b>${esc(p.name)}</b> <em>${p.userExe.map(esc).join(', ')}</em></div><button class="ghost" data-open="${p.id}" style="padding:5px 12px;font-size:12px">Gerenciar</button></div>`).join('')
     : '<div class="lkrow"><em>Nenhum ainda. Use o botão de corrente no card de um jogo (aba Jogos) se algum não for reconhecido sozinho.</em></div>';

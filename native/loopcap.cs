@@ -1,4 +1,4 @@
-// loopcap: captura o áudio do Windows (o que toca nas caixas/fone) e, opcionalmente, o microfone, e despeja PCM cru em stdout.
+﻿// loopcap: captura o áudio do Windows (o que toca nas caixas/fone) e, opcionalmente, o microfone, e despeja PCM cru em stdout.
 // Saída: s16le, 48000 Hz. "sys" = 2 canais (sistema). "both" = 4 canais (L R do sistema, L R do microfone). Sempre no ritmo do relógio,
 // preenchendo silêncio quando nada toca, para o ffmpeg nunca perder a sincronia com o vídeo.
 using System;
@@ -52,7 +52,7 @@ class Cap {
     c.isFloat = tag == 3;
     if (tag == unchecked((short)0xFFFE)) { c.isFloat = Marshal.ReadInt32(f, 24) == 3; }
     c.mono = c.ch == 1;
-    if (c.client.Initialize(0, loopback ? 0x00020000 : 0, 10000000, 0, f, IntPtr.Zero) != 0) return null;
+    if (c.client.Initialize(0, loopback ? 0x00020000 : 0, 60000000, 0, f, IntPtr.Zero) != 0) return null;
     Guid ic = new Guid("C8ADBD64-E71E-48a0-A4DE-185C395CD317"); object o2;
     if (c.client.GetService(ref ic, out o2) != 0) return null;
     c.cap = (IAudioCaptureClient)o2; c.client.Start(); return c;
@@ -88,18 +88,25 @@ class Cap {
         pos += ratio;
       }
       pos -= nf; prevL = L[nf]; prevR = R[nf];
-      if (q.Count > 48000 * 2 / 2) q.RemoveRange(0, q.Count - 48000 * 2 / 2);   // no máx. ~0,5 s de atraso acumulado: descarta o excesso
+      if (q.Count > 48000 * 2 * 10) q.RemoveRange(0, q.Count - 48000 * 2 * 10);   // guarda até 10 s: depois de um engasgo do processo o áudio atrasado é escrito inteiro, na ordem, sem cortar
     }
   }
 }
 
 class P {
+  [DllImport("avrt.dll", CharSet = CharSet.Unicode)] static extern IntPtr AvSetMmThreadCharacteristics(string task, ref uint idx);
+  static readonly Queue<byte[]> wq = new Queue<byte[]>(); static readonly object wl = new object(); static volatile bool wfail = false;
+  static void Writer(object so) {                              // escreve no ffmpeg numa thread própria: se o ffmpeg demorar a ler, a captura não trava
+    Stream s = (Stream)so;
+    try { while (true) { byte[] b; lock (wl) { while (wq.Count == 0) Monitor.Wait(wl); b = wq.Dequeue(); } s.Write(b, 0, b.Length); s.Flush(); } } catch (Exception) { wfail = true; }
+  }
   static short S(float v) { if (v > 1f) v = 1f; if (v < -1f) v = -1f; return (short)(v * 32767f); }
   static int Main(string[] a) {
     bool both = a.Length > 0 && a[0] == "both";
+    try { Process.GetCurrentProcess().PriorityClass = ProcessPriorityClass.High; Thread.CurrentThread.Priority = ThreadPriority.Highest; uint ix = 0; AvSetMmThreadCharacteristics("Pro Audio", ref ix); } catch (Exception) { }   // áudio nunca pode ficar sem CPU, mesmo com o jogo a 100%
     Cap sys = Cap.Open(true); Cap mic = both ? Cap.Open(false) : null;
     if (sys == null) { Console.Error.WriteLine("sem dispositivo de audio"); return 2; }
-    Stream o = Console.OpenStandardOutput(); Stopwatch sw = Stopwatch.StartNew(); long outFrames = 0; int chans = both ? 4 : 2;
+    Stream o = Console.OpenStandardOutput(); Thread wt = new Thread(Writer); wt.IsBackground = true; wt.Start(o); Stopwatch sw = Stopwatch.StartNew(); long outFrames = 0; int chans = both ? 4 : 2;
     try {
       while (true) {
         sys.Pump(); if (mic != null) mic.Pump();
@@ -116,7 +123,7 @@ class P {
             if (both) { short m0 = S(ml), m1 = S(mr); buf[bi++] = (byte)(m0 & 255); buf[bi++] = (byte)((m0 >> 8) & 255); buf[bi++] = (byte)(m1 & 255); buf[bi++] = (byte)((m1 >> 8) & 255); }
           }
           sys.q.RemoveRange(0, takeS * 2); if (mic != null) mic.q.RemoveRange(0, takeM * 2);
-          o.Write(buf, 0, buf.Length); o.Flush(); outFrames += n;
+          if (wfail) return 0; lock (wl) { wq.Enqueue(buf); Monitor.Pulse(wl); } outFrames += n;
         }
         Thread.Sleep(4);
       }

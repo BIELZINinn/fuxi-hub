@@ -1,4 +1,4 @@
-﻿// Atualização automática: card em Configurações → Sobre e um aviso discreto no Início quando há versão nova.
+// Atualização automática: card em Configurações → Sobre e um aviso discreto no Início quando há versão nova.
 (function () {
   const Q = s => document.querySelector(s);
   let built = false;
@@ -8,7 +8,7 @@
       <div class="srow" style="border-top:0"><div class="lb"><b id="updTitle">Versão</b><small id="updMsg"></small></div>
         <div class="btns" style="margin:0"><button class="ghost" id="updCheck">Verificar agora</button><button class="ghost use" id="updGo" hidden style="background:var(--ac);color:#001;border-color:var(--ac);font-weight:600">Instalar agora</button></div></div>
       <div class="updbar" id="updBar" hidden><u id="updFill"></u></div>
-      <div class="srow"><div class="lb"><b>Baixar atualizações automaticamente</b><small>O hub confere o GitHub de tempos em tempos, baixa a versão nova em segundo plano e confere o SHA-256. Você escolhe quando instalar.</small></div>
+      <div class="srow"><div class="lb"><b>Baixar atualizações automaticamente</b><small>O hub baixa a versão nova sozinho. Você escolhe quando instalar.</small></div>
         <label class="switch"><span>Automático</span><input type="checkbox" id="updAuto"><i></i></label></div>
       <div class="srow" id="updNotesRow" hidden><div class="lb"><b>Novidades</b><small id="updNotes" style="white-space:pre-wrap"></small></div><button class="ghost" id="updPage">Ver no GitHub</button></div></div>`);
     Q('#updCheck').onclick = () => hub.updateCheck();
@@ -23,7 +23,7 @@
     if (!S || !S.update) return; build(); if (!built) return;
     const u = S.update, c = S.updateCfg || { auto: true }, v = S.version || '';
     Q('#updTitle').textContent = 'Versão ' + v;
-    const msg = { idle: 'Ainda não verificado.', checking: 'Verificando…', uptodate: 'Você está na versão mais recente.', available: `Nova versão ${u.version} disponível.`, downloading: `Baixando a versão ${u.version}… ${Math.round((u.progress || 0) * 100)}%`, ready: `Versão ${u.version} pronta para instalar.`, error: 'Não consegui verificar agora: ' + (u.error || '') }[u.status] || '';
+    const msg = { idle: 'Ainda não verificado.', checking: 'Verificando…', uptodate: 'Você está na versão mais recente.', available: `Nova versão ${u.version} disponível.`, downloading: `Baixando a versão ${u.version}… ${Math.round((u.progress || 0) * 100)}%`, ready: `Versão ${u.version} pronta para instalar.`, error: 'Problema de internet: confira a conexão e clique em verificar de novo.' }[u.status] || '';
     Q('#updMsg').textContent = msg;
     Q('#updAuto').checked = c.auto !== false;
     const go2 = Q('#updGo'); go2.hidden = !(u.status === 'ready' || (u.status === 'available' && u.url && u.sha && !c.auto)); go2.textContent = u.status === 'ready' ? 'Instalar agora' : 'Baixar agora';

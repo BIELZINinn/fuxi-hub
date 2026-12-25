@@ -1,201 +1,471 @@
 {
-    "fortnite":  {
-                     "accent":  "#33b8ff",
-                     "accent2":  "#ffb347",
-                     "art":  "fortnite.jpg",
-                     "artOpacity":  0.46,
-                     "pos":  "center 32%",
-                     "tint":  "#0b5fae",
-                     "mood":  "vivid",
-                     "radius":  24
-                 },
-    "valorant":  {
-                     "accent":  "#ff4655",
-                     "accent2":  "#a78bfa",
-                     "art":  "valorant.jpg",
-                     "artOpacity":  0.40,
-                     "pos":  "center 30%",
-                     "tint":  "#7a0f23",
-                     "mood":  "tactical",
-                     "radius":  4
-                 },
-    "cs2":  {
-                "accent":  "#ff9f1c",
-                "accent2":  "#5fa8ff",
-                "art":  "cs2.jpg",
-                "artOpacity":  0.40,
-                "pos":  "center 40%",
-                "tint":  "#5a3306",
-                "mood":  "tactical",
-                "radius":  4
-            },
-    "pubg":  {
-                 "accent":  "#ffb02e",
-                 "accent2":  "#ff6b35",
-                 "art":  "pubg.jpg",
-                 "artOpacity":  0.42,
-                 "pos":  "center 45%",
-                 "tint":  "#6a3a06",
-                 "mood":  "dark",
-                 "radius":  12
-             },
-    "gow":  {
-                "accent":  "#7fd3e8",
-                "accent2":  "#e0523f",
-                "art":  "gow.jpg",
-                "artOpacity":  0.40,
-                "pos":  "center 40%",
-                "tint":  "#0d3a4a",
-                "mood":  "dark",
-                "radius":  10
-            },
-    "apex":  {
-                 "accent":  "#ff4b3e",
-                 "accent2":  "#5fd0ff",
-                 "art":  "apex.jpg",
-                 "artOpacity":  0.36,
-                 "pos":  "center 50%",
-                 "tint":  "#5a1410",
-                 "mood":  "tactical",
-                 "radius":  6
-             },
-    "warzone":  {
-                    "accent":  "#9fb6cc",
-                    "accent2":  "#e5483f",
-                    "art":  "warzone.jpg",
-                    "artOpacity":  0.45,
-                    "pos":  "center 22%",
-                    "tint":  "#10161d",
-                    "mood":  "dark",
-                    "radius":  8
-                },
-    "overwatch":  {
-                      "accent":  "#f99e1a",
-                      "accent2":  "#4aa8ff",
-                      "art":  "overwatch.jpg",
-                      "artOpacity":  0.36,
-                      "pos":  "center 40%",
-                      "tint":  "#1a4f9a",
-                      "mood":  "vivid",
-                      "radius":  20
-                  },
-    "r6":  {
-               "accent":  "#f0c929",
-               "accent2":  "#5aa9ff",
-               "art":  "r6.jpg",
-               "artOpacity":  0.42,
-               "pos":  "center 35%",
-               "tint":  "#1a2230",
-               "mood":  "tactical",
-               "radius":  4
-           },
-    "lol":  {
-                "accent":  "#c8aa6e",
-                "accent2":  "#0ac8b9",
-                "art":  "lol.jpg",
-                "artOpacity":  0.46,
-                "pos":  "center 45%",
-                "tint":  "#053a3f",
-                "mood":  "dark",
-                "radius":  10
-            },
-    "gta5":  {
-                 "accent":  "#ffa63d",
-                 "accent2":  "#2bd4c6",
-                 "art":  "gta5.jpg",
-                 "artOpacity":  0.38,
-                 "pos":  "center 35%",
-                 "tint":  "#7a3a0c",
-                 "mood":  "vivid",
-                 "radius":  14
-             },
-    "bf2042":  {
-                   "tint":  "#0f2a4a",
-                   "art":  "bf2042.jpg",
-                   "accent2":  "#ff8a2e",
-                   "pos":  "center 40%",
-                   "mood":  "tactical",
-                   "accent":  "#4fa3ff",
-                   "radius":  4,
-                   "artOpacity":  0.38
-               },
-    "dota2":  {
-                  "tint":  "#142a3a",
-                  "art":  "dota2.jpg",
-                  "accent2":  "#4be39a",
-                  "pos":  "center 45%",
-                  "mood":  "dark",
-                  "accent":  "#e0463a",
-                  "radius":  10,
-                  "artOpacity":  0.42
-              },
-    "cyberpunk":  {
-                      "tint":  "#4a0f4f",
-                      "art":  "cyberpunk.jpg",
-                      "accent2":  "#19e3ff",
-                      "pos":  "center 35%",
-                      "mood":  "tactical",
-                      "accent":  "#ff2e97",
-                      "radius":  3,
-                      "artOpacity":  0.44
-                  },
-    "rocketleague":  {
-                         "tint":  "#2a1a6a",
-                         "art":  "rocketleague.jpg",
-                         "accent2":  "#c24bff",
-                         "pos":  "center 40%",
-                         "mood":  "vivid",
-                         "accent":  "#3d8bff",
-                         "radius":  20,
-                         "artOpacity":  0.4
-                     },
-    "witcher3":  {
-                     "tint":  "#0b2a4a",
-                     "art":  "witcher3.jpg",
-                     "accent2":  "#ff9a3c",
-                     "pos":  "center 35%",
-                     "mood":  "dark",
-                     "accent":  "#5cb8ff",
-                     "radius":  10,
-                     "artOpacity":  0.46
-                 },
-    "eldenring":  {
-                      "tint":  "#3a2a08",
-                      "art":  "eldenring.jpg",
-                      "accent2":  "#6fb5a8",
-                      "pos":  "center 35%",
-                      "mood":  "dark",
-                      "accent":  "#e8b84a",
-                      "radius":  10,
-                      "artOpacity":  0.46
-                  },
-    "rdr2":  {
-                 "tint":  "#6a2c08",
-                 "art":  "rdr2.jpg",
-                 "accent2":  "#c9783a",
-                 "pos":  "center 40%",
-                 "mood":  "dark",
-                 "accent":  "#ff9a3c",
-                 "radius":  12,
-                 "artOpacity":  0.44
-             },
-    "tarkov":  {
-                   "tint":  "#3a2d0a",
-                   "art":  "tarkov.jpg",
-                   "accent2":  "#7da35a",
-                   "pos":  "center 40%",
-                   "mood":  "dark",
-                   "accent":  "#d9b24a",
-                   "radius":  8,
-                   "artOpacity":  0.44
-               },
-    "thefinals":  {
-                      "accent":  "#ff3b5c",
-                      "accent2":  "#5fe0d0",
-                      "artOpacity":  0.32,
-                      "pos":  "center 40%",
-                      "tint":  "#4a0a14",
-                      "mood":  "tactical",
-                      "radius":  6
-                  }
+  "fortnite": {
+    "accent": "#33b8ff",
+    "accent2": "#ffb347",
+    "art": "fortnite.jpg",
+    "artOpacity": 0.46,
+    "pos": "center 32%",
+    "tint": "#0b5fae",
+    "mood": "vivid",
+    "radius": 24
+  },
+  "valorant": {
+    "accent": "#ff4655",
+    "accent2": "#a78bfa",
+    "art": "valorant.jpg",
+    "artOpacity": 0.4,
+    "pos": "center 30%",
+    "tint": "#7a0f23",
+    "mood": "tactical",
+    "radius": 4
+  },
+  "cs2": {
+    "accent": "#ff9f1c",
+    "accent2": "#5fa8ff",
+    "art": "cs2.jpg",
+    "artOpacity": 0.4,
+    "pos": "center 40%",
+    "tint": "#5a3306",
+    "mood": "tactical",
+    "radius": 4
+  },
+  "pubg": {
+    "accent": "#ffb02e",
+    "accent2": "#ff6b35",
+    "art": "pubg.jpg",
+    "artOpacity": 0.42,
+    "pos": "center 45%",
+    "tint": "#6a3a06",
+    "mood": "dark",
+    "radius": 12
+  },
+  "gow": {
+    "accent": "#7fd3e8",
+    "accent2": "#e0523f",
+    "art": "gow.jpg",
+    "artOpacity": 0.4,
+    "pos": "center 40%",
+    "tint": "#0d3a4a",
+    "mood": "dark",
+    "radius": 10
+  },
+  "apex": {
+    "accent": "#ff4b3e",
+    "accent2": "#5fd0ff",
+    "art": "apex.jpg",
+    "artOpacity": 0.36,
+    "pos": "center 50%",
+    "tint": "#5a1410",
+    "mood": "tactical",
+    "radius": 6
+  },
+  "warzone": {
+    "accent": "#9fb6cc",
+    "accent2": "#e5483f",
+    "art": "warzone.jpg",
+    "artOpacity": 0.45,
+    "pos": "center 22%",
+    "tint": "#10161d",
+    "mood": "dark",
+    "radius": 8
+  },
+  "overwatch": {
+    "accent": "#f99e1a",
+    "accent2": "#4aa8ff",
+    "art": "overwatch.jpg",
+    "artOpacity": 0.36,
+    "pos": "center 40%",
+    "tint": "#1a4f9a",
+    "mood": "vivid",
+    "radius": 20
+  },
+  "r6": {
+    "accent": "#f0c929",
+    "accent2": "#5aa9ff",
+    "art": "r6.jpg",
+    "artOpacity": 0.42,
+    "pos": "center 35%",
+    "tint": "#1a2230",
+    "mood": "tactical",
+    "radius": 4
+  },
+  "lol": {
+    "accent": "#c8aa6e",
+    "accent2": "#0ac8b9",
+    "art": "lol.jpg",
+    "artOpacity": 0.46,
+    "pos": "center 45%",
+    "tint": "#053a3f",
+    "mood": "dark",
+    "radius": 10
+  },
+  "gta5": {
+    "accent": "#ffa63d",
+    "accent2": "#2bd4c6",
+    "art": "gta5.jpg",
+    "artOpacity": 0.38,
+    "pos": "center 35%",
+    "tint": "#7a3a0c",
+    "mood": "vivid",
+    "radius": 14
+  },
+  "bf2042": {
+    "tint": "#0f2a4a",
+    "art": "bf2042.jpg",
+    "accent2": "#ff8a2e",
+    "pos": "center 40%",
+    "mood": "tactical",
+    "accent": "#4fa3ff",
+    "radius": 4,
+    "artOpacity": 0.38
+  },
+  "dota2": {
+    "tint": "#142a3a",
+    "art": "dota2.jpg",
+    "accent2": "#4be39a",
+    "pos": "center 45%",
+    "mood": "dark",
+    "accent": "#e0463a",
+    "radius": 10,
+    "artOpacity": 0.42
+  },
+  "cyberpunk": {
+    "tint": "#4a0f4f",
+    "art": "cyberpunk.jpg",
+    "accent2": "#19e3ff",
+    "pos": "center 35%",
+    "mood": "tactical",
+    "accent": "#ff2e97",
+    "radius": 3,
+    "artOpacity": 0.44
+  },
+  "rocketleague": {
+    "tint": "#2a1a6a",
+    "art": "rocketleague.jpg",
+    "accent2": "#c24bff",
+    "pos": "center 40%",
+    "mood": "vivid",
+    "accent": "#3d8bff",
+    "radius": 20,
+    "artOpacity": 0.4
+  },
+  "witcher3": {
+    "tint": "#0b2a4a",
+    "art": "witcher3.jpg",
+    "accent2": "#ff9a3c",
+    "pos": "center 35%",
+    "mood": "dark",
+    "accent": "#5cb8ff",
+    "radius": 10,
+    "artOpacity": 0.46
+  },
+  "eldenring": {
+    "tint": "#3a2a08",
+    "art": "eldenring.jpg",
+    "accent2": "#6fb5a8",
+    "pos": "center 35%",
+    "mood": "dark",
+    "accent": "#e8b84a",
+    "radius": 10,
+    "artOpacity": 0.46
+  },
+  "rdr2": {
+    "tint": "#6a2c08",
+    "art": "rdr2.jpg",
+    "accent2": "#c9783a",
+    "pos": "center 40%",
+    "mood": "dark",
+    "accent": "#ff9a3c",
+    "radius": 12,
+    "artOpacity": 0.44
+  },
+  "tarkov": {
+    "tint": "#3a2d0a",
+    "art": "tarkov.jpg",
+    "accent2": "#7da35a",
+    "pos": "center 40%",
+    "mood": "dark",
+    "accent": "#d9b24a",
+    "radius": 8,
+    "artOpacity": 0.44
+  },
+  "thefinals": {
+    "accent": "#ff3b5c",
+    "accent2": "#5fe0d0",
+    "artOpacity": 0.32,
+    "pos": "center 40%",
+    "tint": "#4a0a14",
+    "mood": "tactical",
+    "radius": 6
+  },
+  "bf6": {
+    "accent": "#ff8a2e",
+    "accent2": "#4fa3ff",
+    "tint": "#40230c",
+    "art": "bf6.jpg",
+    "artOpacity": 0.4,
+    "pos": "center 40%",
+    "mood": "tactical",
+    "radius": 6
+  },
+  "tabg": {
+    "accent": "#ffc93c",
+    "accent2": "#4fd1ff",
+    "tint": "#40320f",
+    "art": "tabg.jpg",
+    "artOpacity": 0.4,
+    "pos": "center 40%",
+    "mood": "tactical",
+    "radius": 6
+  },
+  "efootball": {
+    "accent": "#2f7bff",
+    "accent2": "#ffe14d",
+    "tint": "#0c1f40",
+    "art": "efootball.jpg",
+    "artOpacity": 0.4,
+    "pos": "center 40%",
+    "mood": "vivid",
+    "radius": 12
+  },
+  "fc26": {
+    "accent": "#19e68c",
+    "accent2": "#8a5cff",
+    "tint": "#063a23",
+    "art": "fc26.jpg",
+    "artOpacity": 0.4,
+    "pos": "center 40%",
+    "mood": "vivid",
+    "radius": 12
+  },
+  "fh6": {
+    "accent": "#ff4fa3",
+    "accent2": "#4fe3ff",
+    "tint": "#401429",
+    "art": "fh6.jpg",
+    "artOpacity": 0.4,
+    "pos": "center 40%",
+    "mood": "vivid",
+    "radius": 12
+  },
+  "ets2": {
+    "accent": "#f2a33a",
+    "accent2": "#6fb5ff",
+    "tint": "#3d290f",
+    "art": "ets2.jpg",
+    "artOpacity": 0.4,
+    "pos": "center 40%",
+    "mood": "vivid",
+    "radius": 12
+  },
+  "phasmophobia": {
+    "accent": "#8fd0c0",
+    "accent2": "#b06cff",
+    "tint": "#243430",
+    "art": "phasmophobia.jpg",
+    "artOpacity": 0.4,
+    "pos": "center 40%",
+    "mood": "dark",
+    "radius": 12
+  },
+  "devour": {
+    "accent": "#d8342f",
+    "accent2": "#e8a23c",
+    "tint": "#360d0c",
+    "art": "devour.jpg",
+    "artOpacity": 0.4,
+    "pos": "center 40%",
+    "mood": "dark",
+    "radius": 12
+  },
+  "theforest": {
+    "accent": "#5fae5a",
+    "accent2": "#c9a15a",
+    "tint": "#182c17",
+    "art": "theforest.jpg",
+    "artOpacity": 0.4,
+    "pos": "center 40%",
+    "mood": "dark",
+    "radius": 12
+  },
+  "deadisland": {
+    "accent": "#ff7a1a",
+    "accent2": "#3fd0d0",
+    "tint": "#401f07",
+    "art": "deadisland.jpg",
+    "artOpacity": 0.4,
+    "pos": "center 40%",
+    "mood": "vivid",
+    "radius": 12
+  },
+  "deceit2": {
+    "accent": "#c0283c",
+    "accent2": "#7a8cff",
+    "tint": "#300a0f",
+    "art": "deceit2.jpg",
+    "artOpacity": 0.4,
+    "pos": "center 40%",
+    "mood": "dark",
+    "radius": 12
+  },
+  "superanimal": {
+    "accent": "#7ed957",
+    "accent2": "#ffb02e",
+    "tint": "#203616",
+    "art": "superanimal.jpg",
+    "artOpacity": 0.4,
+    "pos": "center 40%",
+    "mood": "tactical",
+    "radius": 6
+  },
+  "paladins": {
+    "accent": "#2ec5ff",
+    "accent2": "#ffc24d",
+    "tint": "#0c3140",
+    "art": "paladins.jpg",
+    "artOpacity": 0.4,
+    "pos": "center 40%",
+    "mood": "tactical",
+    "radius": 12
+  },
+  "splitgate": {
+    "accent": "#4a9dff",
+    "accent2": "#ff8a2e",
+    "tint": "#132740",
+    "art": "splitgate.jpg",
+    "artOpacity": 0.4,
+    "pos": "center 40%",
+    "mood": "tactical",
+    "radius": 12
+  },
+  "rogue": {
+    "accent": "#ff5a3c",
+    "accent2": "#3cd6ff",
+    "tint": "#40170f",
+    "art": "rogue.jpg",
+    "artOpacity": 0.4,
+    "pos": "center 40%",
+    "mood": "tactical",
+    "radius": 6
+  },
+  "combatmaster": {
+    "accent": "#e8d23c",
+    "accent2": "#ff5a3c",
+    "tint": "#3a350f",
+    "art": "combatmaster.jpg",
+    "artOpacity": 0.4,
+    "pos": "center 40%",
+    "mood": "tactical",
+    "radius": 6
+  },
+  "destiny2": {
+    "accent": "#d9d2b8",
+    "accent2": "#6f8cff",
+    "tint": "#36352e",
+    "art": "destiny2.jpg",
+    "artOpacity": 0.4,
+    "pos": "center 40%",
+    "mood": "tactical",
+    "radius": 12
+  },
+  "mkx": {
+    "accent": "#e0a21a",
+    "accent2": "#d8342f",
+    "tint": "#382907",
+    "art": "mkx.jpg",
+    "artOpacity": 0.4,
+    "pos": "center 40%",
+    "mood": "vivid",
+    "radius": 12
+  },
+  "brawlhalla": {
+    "accent": "#4db8ff",
+    "accent2": "#ff9a3c",
+    "tint": "#132e40",
+    "art": "brawlhalla.jpg",
+    "artOpacity": 0.4,
+    "pos": "center 40%",
+    "mood": "vivid",
+    "radius": 12
+  },
+  "lego": {
+    "accent": "#e62429",
+    "accent2": "#ffd23c",
+    "tint": "#3a090a",
+    "art": "lego.jpg",
+    "artOpacity": 0.4,
+    "pos": "center 40%",
+    "mood": "dark",
+    "radius": 12
+  },
+  "avengers": {
+    "accent": "#3c8cff",
+    "accent2": "#ff4d4d",
+    "tint": "#0f2340",
+    "art": "avengers.jpg",
+    "artOpacity": 0.4,
+    "pos": "center 40%",
+    "mood": "vivid",
+    "radius": 12
+  },
+  "awayout": {
+    "accent": "#d8a15a",
+    "accent2": "#5a8cc8",
+    "tint": "#362817",
+    "art": "awayout.jpg",
+    "artOpacity": 0.4,
+    "pos": "center 40%",
+    "mood": "dark",
+    "radius": 12
+  },
+  "lis2": {
+    "accent": "#e89a4a",
+    "accent2": "#5fb8a8",
+    "tint": "#3a2713",
+    "art": "lis2.jpg",
+    "artOpacity": 0.4,
+    "pos": "center 40%",
+    "mood": "dark",
+    "radius": 12
+  },
+  "humanfall": {
+    "accent": "#9fc8ff",
+    "accent2": "#ffb07a",
+    "tint": "#283240",
+    "art": "humanfall.jpg",
+    "artOpacity": 0.4,
+    "pos": "center 40%",
+    "mood": "vivid",
+    "radius": 12
+  },
+  "pcbs": {
+    "accent": "#3cd6a0",
+    "accent2": "#6f8cff",
+    "tint": "#0f3628",
+    "art": "pcbs.jpg",
+    "artOpacity": 0.4,
+    "pos": "center 40%",
+    "mood": "vivid",
+    "radius": 12
+  },
+  "comedynight": {
+    "accent": "#c46cff",
+    "accent2": "#ffd23c",
+    "tint": "#311b40",
+    "art": "comedynight.jpg",
+    "artOpacity": 0.4,
+    "pos": "center 40%",
+    "mood": "vivid",
+    "radius": 12
+  },
+  "onearmedcook": {
+    "accent": "#ff9a4d",
+    "accent2": "#5fd0ff",
+    "tint": "#402713",
+    "art": "onearmedcook.jpg",
+    "artOpacity": 0.4,
+    "pos": "center 40%",
+    "mood": "vivid",
+    "radius": 12
+  }
 }

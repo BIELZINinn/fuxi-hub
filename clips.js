@@ -118,7 +118,8 @@ async function start() {
       '-hls_segment_filename', path.join(bufDir(), 's%05d.ts'), list];
     helper = cp.spawn(native('loopcap.exe'), [mic ? 'both' : 'sys'], { windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] });
     ff = cp.spawn(ffPath(), args, { windowsHide: true, stdio: ['pipe', 'ignore', 'pipe'] });
-    try { const os = require('os'); for (const p of [ff, helper]) os.setPriority(p.pid, os.constants.priority.PRIORITY_BELOW_NORMAL); } catch {}   // o jogo sempre tem preferência sobre a gravação
+    // o áudio (loopcap) se põe em prioridade alta sozinho: ele gasta quase nada e, se ficar sem CPU, o som falha. No modo processador o x264 fica abaixo do jogo
+    try { require('os').setPriority(ff.pid, encoder === 'libx264' ? require('os').constants.priority.PRIORITY_BELOW_NORMAL : require('os').constants.priority.PRIORITY_NORMAL); } catch {}
     helper.stdout.pipe(ff.stdin); ff.stdin.on('error', () => {}); helper.stdout.on('error', () => {});
     buf = ''; ff.stderr.on('data', d => { buf = (buf + d.toString()).slice(-4000); });
     const me = ff;
