@@ -330,3 +330,22 @@ body.nofx .gc{transform:none!important}body.nofx .gc .gl{display:none}body.nofx 
 .pfskills button{background:#111116;border:1px solid #26262e;color:#c9c9d0;border-radius:99px;padding:7px 14px;cursor:pointer;font:inherit;font-size:12.5px}.pfskills button.on{border-color:var(--ac);color:#fff;background:#1b1b24}
 #pfBox .inp,#pfBox .sel{min-width:260px}
 .pfbtns{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+/* ===== cloud minimalista e dispositivo ===== */
+.clmin{display:flex;flex-direction:column;gap:12px;max-width:860px;margin:12px auto 0}
+.clmin .svcs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.clrow{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:16px 18px;border-radius:16px;border:1px solid var(--line);background:#0b0b0f}
+.clrow b{display:block;font-size:13.5px}.clrow small{display:block;font-size:12px;color:#9a9aa4;margin-top:2px}
+.clrow.col{flex-direction:column;align-items:stretch}.clrow .manrow{display:flex;gap:10px;flex-wrap:wrap}.clrow .manrow .sel{flex:1;min-width:150px}.clrow .manrow .solid{margin:0}
+.clmin .exsteps{margin:0;padding:12px 18px 12px 36px}
+.clmore{border-radius:16px;border:1px solid var(--line);padding:14px 18px}.clmore summary{cursor:pointer;font-size:13px;color:#a8a8b4}
+.clmore .sec button{margin-left:10px;font-size:11px;padding:3px 9px}
+.devone{max-width:460px;margin:40px auto;text-align:center;padding:36px 30px;border-radius:24px;border:1px solid var(--line);background:#0b0b0f}
+.devone h2{margin:14px 0 6px;font-size:22px}.devone p{color:#a8a8b4;margin:0 0 18px;line-height:1.5}.devone button{margin:0}
+.devdot{display:inline-block;width:14px;height:14px;border-radius:50%;background:#ffb02e;box-shadow:0 0 18px #ffb02e}.devone.ok .devdot{background:#3ee6a8;box-shadow:0 0 18px #3ee6a8}
+#devcards{display:block}
+@media(max-width:720px){.clmin .svcs{grid-template-columns:1fr}}
+
+#devcards{display:block!important;width:100%;max-width:none!important;columns:auto!important}
+#clNow{max-width:860px;margin:0 auto}
+#inBox .card>.srow,#inBox .card>.itiles{grid-column:1/-1;width:100%}
+#inBox .itiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}

@@ -42,7 +42,7 @@
       if (!active || gate) return;
       if (e.key === 'ArrowRight' || e.key === 'Enter') { e.preventDefault(); next(); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); show(idx - 1); }
-      else if (e.key === 'Escape') finish(false);
+      else if (e.key === 'Escape') finish(true);
     });
     addEventListener('resize', () => { if (active && !gate) place(); });
   }
@@ -76,8 +76,8 @@
     art.innerHTML = ART[st.art]; body.innerHTML = `<div class="tstep">${i === 0 || i === STEPS.length - 1 ? 'Fuxi Hub' : `Etapa ${i} de ${STEPS.length - 2}`}</div><h2>${st.title}</h2><p>${st.text}</p>${st.tips ? `<ul class="ttips">${st.tips.map(t => `<li>${t}</li>`).join('')}</ul>` : ''}`;
     body.classList.remove('tswap'); void body.offsetWidth; body.classList.add('tswap');
     const last = i === STEPS.length - 1;
-    el.querySelector('.tbtns').innerHTML = `${last ? '' : '<button class="tskip" id="tSkip">Pular</button>'}${i > 0 && !last ? '<button class="ghost" id="tBack">Voltar</button>' : ''}<button class="solid" id="tNext">${st.next || 'Próximo'}</button>`;
-    const sk = $$('#tSkip'); if (sk) sk.onclick = () => finish(false);
+    el.querySelector('.tbtns').innerHTML = `${last ? '' : '<button class="tskip" id="tSkip">Não mostrar de novo</button>'}${i > 0 && !last ? '<button class="ghost" id="tBack">Voltar</button>' : ''}<button class="solid" id="tNext">${st.next || 'Próximo'}</button>`;
+    const sk = $$('#tSkip'); if (sk) sk.onclick = () => finish(true);                          // pular também grava: não aparece mais
     const bk = $$('#tBack'); if (bk) bk.onclick = () => show(idx - 1);
     $$('#tNext').onclick = next;
     dots(); place();
@@ -97,7 +97,8 @@
     el.querySelector('.tbody').innerHTML = `<div class="tstep">Primeiro passo</div><h2>Conecte o seu Fuxi H3</h2><p>Ligue o fone ao PC (cabo USB ou o adaptador 2.4G). O tutorial começa sozinho assim que o hub reconhecer o fone.</p><ul class="ttips"><li id="tGateSt">Procurando o Fuxi H3…</li></ul>`;
     el.querySelector('.tbody').classList.remove('tswap'); void el.querySelector('.tbody').offsetWidth; el.querySelector('.tbody').classList.add('tswap');
     el.querySelector('.tdots').innerHTML = '';
-    el.querySelector('.tbtns').innerHTML = '<button class="tskip" id="tGateSkip">Fazer isso depois</button>';
+    el.querySelector('.tbtns').innerHTML = '<button class="tskip" id="tGateNever">Não mostrar de novo</button><button class="tskip" id="tGateSkip">Fazer isso depois</button>';
+    $$('#tGateNever').onclick = () => finish(true);
     $$('#tGateSkip').onclick = () => { active = false; gate = false; el.classList.remove('on'); };    // não marca como feito: o pedido volta na próxima abertura
   }
   function start(force) {
@@ -111,5 +112,7 @@
     if (st) st.textContent = d && d.connected && !d.known ? 'Um fone foi encontrado, mas não é um Fuxi H3.' : 'Procurando o Fuxi H3…';
     if (d && d.known) setTimeout(() => { if (active && gate) show(0); }, 900);       // pequena pausa para o usuário ver que conectou
   }
+  const d = window.I18N_DICT || {};
+  [['en', 'Do not show again'], ['es', 'No mostrar de nuevo']].forEach(([l, v]) => { if (d[l]) d[l].D['Não mostrar de novo'] = v; });
   window.Tour = { start, onState, isActive: () => active, replay: () => start(true), steps: STEPS };
 })();

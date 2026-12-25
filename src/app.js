@@ -20,13 +20,16 @@ function go(p) {
   if (p === 'eq') requestAnimationFrame(drawEq);
   else if (typeof stopPreview === 'function') { $('#liveSw').checked = false; stopPreview(); }   // sair da aba EQ encerra qualquer prévia
   if (p === 'mixer') pollMixer();
-  if (p === 'device') loadHid();
   if (p === 'games' && typeof replayGames === 'function') replayGames();
   if (p === 'cloud' && typeof loadCloudWins === 'function') loadCloudWins();
   if (p === 'clips' && window.ClipsUI) ClipsUI.enter();
   if (p === 'stats' && window.Stats) { Stats.render(); setTimeout(Stats.enter, 450); }
 }
-document.querySelectorAll('[data-w]').forEach(b => b.onclick = () => hub.win(b.dataset.w));
+document.querySelectorAll('[data-w]').forEach(b => b.onclick = () => {
+  const st = S && S.intro && S.intro.style;                                  // ao fechar, toca a saída do mesmo estilo da abertura
+  if (b.dataset.w !== 'close' || !st || st === 'off' || (S.ui && S.ui.reduceMotion) || !window.playOutro) return hub.win(b.dataset.w);
+  playOutro(st, () => hub.win('close'));
+});
 
 // ---------- início ----------
 function renderHome() {
@@ -534,29 +537,21 @@ async function pollMic() {
 setInterval(pollMixer, 1200);
 
 // ---------- dispositivo ----------
-let hidOut = '';
 function renderDevice() {
   const d = S.device, e = S.engine || {};
-  const engine = !e.installed
-    ? `<span class="bad">Equalizador não instalado.</span> Clique no botão abaixo para instalar.`
-    : !d.known ? `<span class="ok">Quase lá.</span> Conecte o Fuxi para continuar.`
-    : !e.registered ? `<span class="bad">Falta ativar o equalizador.</span> Clique em "Ativar no fone", marque <b>Fuxi-H3</b>, confirme e reinicie o PC.`
-    : e.needsAdmin ? `<span class="bad">Sem permissão para gravar.</span> Abra o hub como administrador.`
-    : e.linked ? `<span class="ok">Tudo certo.</span> Se o som não mudar, reinicie o PC uma vez.`
-    : `Preparando o equalizador…`;
-  $('#devcards').innerHTML = `
-    <div class="card"><h3>Fone</h3><p>${d.known ? '<span class="ok">Fuxi H3 conectado</span>' : d.connected ? 'Genérico: ' + esc(d.name || '—') : '<span class="bad">Nenhum fone detectado</span>'}</p></div>
-    <div class="card"><h3>Equalizador</h3><p>${engine}</p>
-      <div class="btns">${e.installed ? '<button class="ghost" id="bCfg">Ativar no fone</button>' : '<button class="solid" id="bEng" style="margin:0">Instalar equalizador</button>'}</div></div>`;
+  const st = !d.connected ? ['warn', 'Conecte o seu fone', 'Ligue o cabo USB ou o adaptador sem fio.']
+    : !d.known ? ['warn', 'Este fone não é o Fuxi H3', 'O hub foi feito para o Fuxi H3.']
+    : !e.installed ? ['warn', 'Falta um passo', 'Instale o equalizador para o som mudar.', '<button class="solid" id="bEng">Instalar</button>']
+    : !e.registered ? ['warn', 'Falta um passo', 'Clique em Ativar, marque Fuxi-H3, confirme e reinicie o PC.', '<button class="solid" id="bCfg">Ativar</button>']
+    : e.needsAdmin ? ['warn', 'Falta permissão', 'Feche o app e abra como administrador.']
+    : ['ok', 'Tudo certo', 'Seu Fuxi H3 está pronto.', '<button class="ghost" id="bCfg">Reativar no fone</button>'];
+  const html = `<div class="devone ${st[0]}"><span class="devdot"></span><h2>${st[1]}</h2><p>${st[2]}</p>${st[3] || ''}</div>`;
+  const box = $('#devcards'); if (box.dataset.h === html) return; box.dataset.h = html; box.innerHTML = html;
   const b = id => document.getElementById(id);
   if (b('bEng')) b('bEng').onclick = () => hub.openEnginePage();
   if (b('bCfg')) b('bCfg').onclick = async () => { if (!await hub.openConfigurator()) FuxiErr.toast('equalizador'); };
 }
-async function loadHid() {
-  const el = document.getElementById('hidInfo'); if (!el) return;
-  const l = await hub.hidList();
-  el.innerHTML = l.length ? l.map(x => `<b>${esc(x.usagePage)}</b> / ${esc(x.usage)} · entrada ${x.inputLen}B · saída ${x.outputLen}B · feature ${x.featureLen}B`).join('<br>') : 'Nenhuma interface HID encontrada.';
-}
+
 
 // ---------- ajustes: atalhos e bandeja ----------
 const HK = [
@@ -833,34 +828,31 @@ function renderCloud() {
   const c = S.cloudCfg, lvlOpts = (sel, withSame) => (withSame ? `<option value="">Igual ao geral</option>` : '') + CL_LEVELS.map(([k, t]) => `<option value="${k}"${k === sel ? ' selected' : ''}>${t}</option>`).join('');
   if (!clUi) {
     $('#clBox').innerHTML = `<div id="clNow"></div>
-      <div class="cards"><div class="card"><h3>Resumo</h3><div id="clSum"></div></div>
-      <div class="card"><h3>Serviços</h3><div class="svcs">
-        <div class="svc x" id="svcX"><div class="svh">${CLOUDMARK.xcloud(54)}<div><b>Xbox Cloud Gaming</b><small id="svsX"></small></div><label class="switch"><input type="checkbox" id="clX"><i></i></label></div>
-          <div class="svf"><span>Toque cloud</span><select id="clTbX" class="sel" style="min-width:140px;padding:6px 10px"></select></div></div>
-        <div class="svc g" id="svcG"><div class="svh">${CLOUDMARK.gfn(54)}<div><b>NVIDIA GeForce NOW</b><small id="svsG"></small></div><label class="switch"><input type="checkbox" id="clG"><i></i></label></div>
-          <div class="svf"><span>Toque cloud</span><select id="clTbG" class="sel" style="min-width:140px;padding:6px 10px"></select></div></div></div></div>
-      <div class="card extc"><div class="extrow"><div class="extst"><b id="exSt"></b><small>Reconhece o jogo do xCloud e do GeForce NOW no navegador.</small></div>
-          <div class="btns" style="margin:0"><button class="ghost" data-ext="edge">Instalar no Edge</button><button class="ghost" data-ext="chrome" title="Chrome">Chrome</button><button class="ghost" data-ext="brave" title="Brave">Brave</button></div></div>
-        <details class="extdt"><summary>Como instalar e opções</summary>
-          <ol class="exsteps"><li>Clique no navegador: o hub abre a pasta e a página de extensões.</li><li>Ative o <b>Modo do desenvolvedor</b> e use <b>Carregar sem pacote</b>, escolhendo a pasta <b>extension</b>.</li><li>Abra um jogo: o status passa a “conectada”.</li></ol>
-          <div class="srow"><div class="lb"><b>Usar a extensão</b></div><label class="switch"><input type="checkbox" id="exOn"><i></i></label></div>
-          <div class="srow"><div class="lb"><b>Plano B: título da janela</b></div><label class="switch"><input type="checkbox" id="exFb"><i></i></label></div></details></div>
-      <div class="card mancard"><h3>App nativo e sessão manual</h3>
-        <div class="lb"><small style="font-size:12.5px;line-height:1.55;color:#a8a8b4">Se o app do GeForce NOW ou do Xbox não mostrar o jogo, escolha aqui e o hub aplica o preset dele.</small></div>
-        <div id="manNow"></div>
-        <div class="manrow" id="manForm"><select id="manSvc" class="sel" style="min-width:170px;flex:none"><option value="gfn">GeForce NOW</option><option value="xcloud">Xbox Cloud Gaming</option></select><select id="manGame" class="sel"></select><button class="ghost use" id="manGo" style="background:var(--ac);color:#001;border-color:var(--ac);font-weight:600">Iniciar</button></div></div>
-      <div class="card"><h3>Toque cloud</h3>
-        <div class="srow stk"><div class="lb"><b>Ajuste do preset em sessão cloud</b><small>O som do streaming perde grave e brilho. Em sessão cloud o hub ajusta o preset por cima (linha azul; a pontilhada é o original).</small></div>
+      <div class="clmin">
+        <div class="svcs">
+          <div class="svc x" id="svcX"><div class="svh">${CLOUDMARK.xcloud(46)}<div><b>Xbox Cloud Gaming</b><small id="svsX"></small></div><label class="switch"><input type="checkbox" id="clX"><i></i></label></div></div>
+          <div class="svc g" id="svcG"><div class="svh">${CLOUDMARK.gfn(46)}<div><b>GeForce NOW</b><small id="svsG"></small></div><label class="switch"><input type="checkbox" id="clG"><i></i></label></div></div></div>
+        <div class="clrow"><div><b>Som melhor no streaming</b><small>Devolve o grave e o brilho que a nuvem perde.</small></div>
           <div class="seg" id="clTouch">${CL_LEVELS.map(([k, t]) => `<button data-v="${k}">${t}</button>`).join('')}</div></div>
-        <div id="clCurve" style="padding:2px 4px 6px"></div>
-        <div id="clCustom" hidden>${CL_REG.map(([n, r], i) => `<div class="srow" style="padding:9px 0"><div class="lb"><b>${n}</b><small>${r}</small></div><div class="ctl"><span id="clCs${i}"></span><span class="vv" id="clCv${i}" style="width:54px"></span></div></div>`).join('')}</div>
-        <div class="srow"><div class="lb"><b>Surround em cloud</b><small>Nível do surround durante sessões cloud.</small></div>
-          <select id="clSur" class="sel" style="min-width:150px"><option value="same">Igual ao geral</option><option value="off">Desligado</option><option value="light">Leve</option><option value="medium">Médio</option><option value="strong">Forte</option></select></div></div>
-      <div class="card"><h3>O que o hub está vendo</h3>
-        <div class="srow" style="border-top:0"><div class="lb"><small>Ensinar na janela dele.“Ensinar” na janela dele.</small></div><button class="ghost" id="clRef" style="padding:6px 12px;font-size:12px">Atualizar</button></div>
-        <div id="clWins"></div><div id="clTeach"></div>
-        <div class="sec">Janelas ensinadas</div><div id="clLearn"></div></div>
-      <div class="card"><h3>Histórico</h3><div id="clLog"></div><div class="btns"><button class="ghost" id="clClear" style="font-size:12px">Limpar histórico</button></div></div></div>`;
+        <div class="clrow"><div><b id="exSt"></b><small>A extensão do navegador reconhece o jogo sozinha.</small></div>
+          <div class="btns" style="margin:0"><button class="ghost" data-ext="edge">Edge</button><button class="ghost" data-ext="chrome">Chrome</button><button class="ghost" data-ext="brave">Brave</button></div></div>
+        <ol class="exsteps" id="exSteps" hidden><li>Na página que abriu, ligue o <b>Modo do desenvolvedor</b>.</li><li>Clique em <b>Carregar sem pacote</b> e escolha a pasta <b>extension</b>.</li><li>Abra um jogo. Pronto.</li></ol>
+        <div class="clrow col"><div><b>O jogo não apareceu?</b><small>Escolha aqui e o hub aplica o som dele.</small></div>
+          <div id="manNow"></div>
+          <div class="manrow" id="manForm"><select id="manSvc" class="sel"><option value="gfn">GeForce NOW</option><option value="xcloud">Xbox Cloud Gaming</option></select><select id="manGame" class="sel"></select><button class="solid" id="manGo">Iniciar</button></div></div>
+        <details class="clmore"><summary>Mais opções</summary>
+          <div id="clCurve"></div>
+          <div id="clCustom" hidden>${CL_REG.map(([n, r], i) => `<div class="srow"><div class="lb"><b>${n}</b></div><div class="ctl"><span id="clCs${i}"></span><span class="vv" id="clCv${i}" style="width:54px"></span></div></div>`).join('')}</div>
+          <div class="srow"><div class="lb"><b>Ajuste no Xbox</b></div><select id="clTbX" class="sel"></select></div>
+          <div class="srow"><div class="lb"><b>Ajuste no GeForce NOW</b></div><select id="clTbG" class="sel"></select></div>
+          <div class="srow"><div class="lb"><b>Surround na nuvem</b></div><select id="clSur" class="sel"><option value="same">Igual ao geral</option><option value="off">Desligado</option><option value="light">Leve</option><option value="medium">Médio</option><option value="strong">Forte</option></select></div>
+          <div class="srow"><div class="lb"><b>Usar a extensão</b></div><label class="switch"><input type="checkbox" id="exOn"><i></i></label></div>
+          <div class="srow"><div class="lb"><b>Ler o título da janela</b></div><label class="switch"><input type="checkbox" id="exFb"><i></i></label></div>
+          <div class="sec">Janelas abertas <button class="ghost" id="clRef">Atualizar</button></div><div id="clWins"></div><div id="clTeach"></div>
+          <div class="sec">Janelas ensinadas</div><div id="clLearn"></div>
+          <div class="sec">Seu tempo na nuvem</div><div id="clSum"></div><div id="clLog"></div><div class="btns"><button class="ghost" id="clClear">Limpar histórico</button></div>
+        </details>
+      </div>`;
     $('#clX').onchange = e => hub.setCloud({ services: { xcloud: e.target.checked } });
     $('#clG').onchange = e => hub.setCloud({ services: { gfn: e.target.checked } });
     const tb = () => hub.setCloud({ touchBy: { xcloud: $('#clTbX').value, gfn: $('#clTbG').value } });
@@ -873,7 +865,7 @@ function renderCloud() {
         tCu = setTimeout(() => hub.setCloud({ touch: 'custom', custom: clUi.vals.map(x => Math.round((x / 100 * 8 - 4) * 2) / 2) }), 160); });
       $(`#clCs${i}`).replaceWith(s); clUi.sl.push(s);
     });
-    document.querySelectorAll('[data-ext]').forEach(b => b.onclick = async () => { await hub.extInstall(b.dataset.ext); toast('Pasta da extensão aberta: siga os passos abaixo'); });
+    document.querySelectorAll('[data-ext]').forEach(b => b.onclick = async () => { await hub.extInstall(b.dataset.ext); $('#exSteps').hidden = false; toast('Pasta da extensão aberta: siga os passos abaixo'); });
     $('#manGo').onclick = () => hub.cloudManual({ svc: $('#manSvc').value, id: $('#manGame').value });
     $('#exOn').onchange = e => hub.setCloud({ ext: { enabled: e.target.checked } });
     $('#exFb').onchange = e => hub.setCloud({ ext: { windowFallback: e.target.checked } });
@@ -906,8 +898,8 @@ function renderCloud() {
     $('#clNow').innerHTML = !c.enabled ? '<div class="now idle"><div><b>Reconhecimento cloud desligado</b><small>Ligue a chave no canto para o hub identificar jogos do xCloud e do GeForce NOW.</small></div></div>'
       : cur && S.game ? `<div class="now live" style="--c:${CLOUDMARK.COL[cur.svc]}">${p && p.banner ? `<div class="nbg" style="background-image:url('${p.banner}')"></div>` : ''}<div class="nsh"></div>
           <div class="nmk">${CLOUDMARK.mark(cur.svc, 72)}</div><div class="ntx"><span class="nb"><i></i>CLOUD · ${esc(cur.label)}${cur.ext ? " · EXTENSÃO" : ""}</span><b>${esc((p && p.name) || S.gameName || cur.name)}</b><small>Preset do jogo com toque cloud ${esc(lvName)}${S.surroundLevel && S.surroundLevel !== 'off' ? ' · surround ' + esc(S.surroundLevel === 'light' ? 'leve' : S.surroundLevel === 'strong' ? 'forte' : 'médio') : ''}</small></div></div>`
-      : seen ? `<div class="now idle"><span class="nmk s">${CLOUDMARK.mark(seen.svc, 46)}</span><div><b>${esc(seen.label)} aberto</b><small>Nenhum jogo identificado no título da janela (“${esc(seen.title.slice(0, 70))}”). Se o jogo está rodando, clique em “Ensinar” na lista abaixo ou inicie uma sessão manual em “App nativo e sessão manual”.</small></div></div>`
-      : '<div class="now idle"><span class="rad"><i></i></span><div><b>Nenhuma sessão cloud detectada</b><small>Abra um jogo no Xbox Cloud Gaming ou no GeForce NOW e o hub aplica o preset dele, com o toque cloud.</small></div></div>';
+      : seen ? `<div class="now idle"><span class="nmk s">${CLOUDMARK.mark(seen.svc, 46)}</span><div><b>${esc(seen.label)} aberto</b><small>Ainda não reconheci o jogo. Se o jogo está rodando, escolha em “O jogo não apareceu?”.</small></div></div>`
+      : '<div class="now idle"><span class="rad"><i></i></span><div><b>Nenhuma sessão cloud detectada</b><small>Abra um jogo no Xbox Cloud Gaming ou no GeForce NOW e o hub aplica o preset dele, com o som ajustado.</small></div></div>';
   }
   // resumo: sessões e tempo por serviço + jogos mais jogados na nuvem
   const by = { xcloud: { n: 0, ms: 0 }, gfn: { n: 0, ms: 0 } }, games = {};
@@ -1197,8 +1189,8 @@ function renderIntro() {
       <div class="irow"><button class="ghost" data-play="${k}">▶ Prévia</button><button class="ghost use" data-use="${k}">Usar</button></div></div>`).join('') +
       `<div class="itile" data-k="off"><b>Nenhuma<em>Em uso</em></b><small>O app abre direto, sem animação.</small><div class="irow"><button class="ghost use" data-use="off">Usar</button></div></div>`;
     $('#inBox').innerHTML = `<div class="card"><h3>Abertura do app</h3>
-      <div class="srow"><div class="lb"><b>Animação ao abrir o Fuxi Hub</b><small>Escolha um estilo e veja a prévia. Clique na tela ou aperte Esc para pular na hora. Quando o hub abre sozinho com o Windows, a abertura não toca.</small></div>
-        <label class="switch"><span>Som</span><input type="checkbox" id="inSound"><i></i></label></div>
+      <div class="srow"><div class="lb"><b>Som da abertura</b><small>Cada estilo tem a sua abertura e o seu fechamento. Clique ou aperte Esc para pular.</small></div>
+        <label class="switch"><input type="checkbox" id="inSound"><i></i></label></div>
       <div class="itiles">${tiles}</div></div>`;
     $('#inSound').onchange = e => hub.setIntro({ sound: e.target.checked });
     document.querySelectorAll('#inBox [data-use]').forEach(b => b.onclick = () => { hub.setIntro({ style: b.dataset.use }); if (b.dataset.use !== 'off') playIntro(b.dataset.use, { preview: true, sound: S.intro.sound && !S.noSound, volume: S.notify.volume }); });
@@ -1231,7 +1223,7 @@ function onState(s) {
     if (S.intro && S.intro.style !== 'off' && !S.skipIntro && !(S.ui && S.ui.reduceMotion)) playIntro(S.intro.style, { sound: S.intro.sound && !S.noSound, volume: S.notify.volume, onEnd: after });
     else after();
   }
-  if (page !== 'device' || !$('#bHid')) renderDevice(); else { /* evita apagar o log do HID */ }
+  renderDevice();
   if (!keep || !editing) loadDraft(editId); else draft = keep;
 }
 hub.onState(onState);

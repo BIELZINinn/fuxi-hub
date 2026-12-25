@@ -334,5 +334,61 @@
         "Corregido el sonido entrecortado en los clips."
       ]
     ]
+  },
+  "0.5.14": {
+    "pt": [
+      [
+        "Cloud Gaming mais simples",
+        "Só o essencial na tela; o resto em Mais opções."
+      ],
+      [
+        "Dispositivo sem complicação",
+        "Um aviso claro com o próximo passo."
+      ],
+      [
+        "Novas aberturas",
+        "Projeto, Holograma, Impacto, Órbita, Ouro e Turbo, cada uma com fechamento."
+      ],
+      [
+        "Tutorial",
+        "Agora tem o botão Não mostrar de novo."
+      ]
+    ],
+    "en": [
+      [
+        "Simpler Cloud Gaming",
+        "Only the essentials on screen."
+      ],
+      [
+        "Simpler Device tab",
+        "One clear message with the next step."
+      ],
+      [
+        "New intros",
+        "Six styles, each with a closing animation."
+      ],
+      [
+        "Tutorial",
+        "Now has a Do not show again button."
+      ]
+    ],
+    "es": [
+      [
+        "Cloud Gaming más simple",
+        "Solo lo esencial en pantalla."
+      ],
+      [
+        "Dispositivo más simple",
+        "Un aviso claro con el siguiente paso."
+      ],
+      [
+        "Nuevas animaciones",
+        "Seis estilos, cada uno con animación de cierre."
+      ],
+      [
+        "Tutorial",
+        "Ahora tiene el botón No mostrar de nuevo."
+      ]
+    ]
   }
 }
